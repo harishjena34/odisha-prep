@@ -1,3 +1,4 @@
+import { StudentManager } from './student-manager';
 import { ExamManager } from './exam-manager';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -7,9 +8,10 @@ interface Summary {
   profiles:number; active:number; suspended:number; opted_in:number;
   exams:{exam:string;total:number}[];
 }
-@Component({imports:[ExamManager],selector:'app-root',templateUrl:'./app.html',styleUrl:'./app.css'})
+@Component({imports:[ExamManager,StudentManager],selector:'app-root',templateUrl:'./app.html',styleUrl:'./app.css'})
 export class App {
   protected client?:SupabaseClient;
+  protected readonly showStudents=signal(false);
   protected readonly stats=signal<Summary|null>(null);
   protected readonly busy=signal(false);
   protected readonly message=signal('');

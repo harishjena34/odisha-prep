@@ -10,6 +10,15 @@
     <article>Suspended<b>{{s.suspended}}</b></article>
     <article>WhatsApp opt-ins<b>{{s.opted_in}}</b></article>
   </section>
+  @if(client;as portal){
+    <section class="chart">
+      <div class="bar"><h2>Students & results</h2><button class="outline" [attr.aria-expanded]="showStudents()" (click)="showStudents.set(!showStudents())">{{showStudents()?"Close":"Manage students"}}</button></div>
+      @if(showStudents()){
+        @defer(on immediate){ <student-manager [db]="portal" (changed)="access()" (denied)="logout()" /> }
+        @loading {<p>Loading student management…</p>} @error {<p role="alert">Reload the page and try again.</p>}
+      }
+    </section>
+  }
   @if (client; as db) { @defer (on immediate) { <exam-manager [db]="db" /> } }
   <section class="chart"><h2>Target exams</h2>
   @for(item of s.exams; track item.exam){

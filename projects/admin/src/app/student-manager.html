@@ -1,0 +1,75 @@
+<fieldset [disabled]="busy()">
+  <div class="line">
+    @if(mode()==='profile'){
+      <button class="light" (click)="back()">← Back to list</button>
+      <button class="light" (click)="load()">Refresh profile</button>
+    }@else{
+      <button [class.light]="mode()!=='students'" [attr.aria-pressed]="mode()==='students'" (click)="switchTo('students')">Students</button>
+      <button [class.light]="mode()!=='results'" [attr.aria-pressed]="mode()==='results'" (click)="switchTo('results')">All results</button>
+    }
+  </div>
+  @if(mode()!=='profile'){
+    <form class="line" (ngSubmit)="load()">
+      <input aria-label="Search records" type="search" name="search" [(ngModel)]="query" maxlength="120"
+        [placeholder]="mode()==='students'?'Name, exam, district, UID or mobile':'Student name or test title'">
+      @if(mode()==='students'){
+        <select name="status" aria-label="Profile status" [(ngModel)]="status">
+          <option value="all">All statuses</option><option value="active">Active</option><option value="suspended">Suspended</option>
+        </select>
+      }
+      <button>Search</button><button type="button" class="light" (click)="switchTo(mode())">Reset</button>
+    </form>
+  }
+  @if(busy()){<p role="status">Loading…</p>}
+  @if(error()){<p role="alert">{{error()}}</p>}
+  @if(note()){<p role="status">{{note()}}</p>}
+  @if(mode()==='students'&&!busy()&&!error()){
+    <p>{{total()}} saved student profiles</p>
+    @for(s of people();track s.id){
+      <article class="line">
+        <div class="grow"><strong>{{s.full_name}}</strong> <span [class.warn]="s.account_status==='suspended'">{{s.account_status}}</span>
+        @if(s.protected_admin){ <span>Admin</span> }
+        <p>{{s.district || 'District not set'}} · {{s.target_exam || 'No exam selected'}} · {{s.completed}} completed</p></div>
+        <button class="light" (click)="open(s.id)">View profile & results</button>
+      </article>
+    }@empty{<p>No matching profiles.</p>}
+  }
+  @if(results();as data){
+    @if(data.profile;as p){
+      <div class="profile">
+        <h3>{{p.full_name}} <span [class.warn]="p.account_status==='suspended'">{{p.account_status}}</span></h3>
+        <p>UID · {{p.id}}</p>
+        <p>{{p.mobile}} (unverified) · WhatsApp opt-in: {{p.whatsapp_opt_in?'Yes':'No'}}</p>
+        <p>{{p.district||'District not set'}} · {{p.target_exam||'No exam selected'}} · {{p.preferred_language||'Language not set'}}</p>
+        @if(p.protected_admin){<strong>Protected admin account</strong>}
+        @else if(confirm()){
+          <form (ngSubmit)="change(p)" ngNativeValidate>
+            <strong>{{p.account_status==='active'?'Suspend':'Reactivate'}} {{p.full_name}}?</strong>
+            <p>Suspension blocks test and history access. Login stays available and active timers keep running.</p>
+            <label>Reason for the admin log<input name="reason" required minlength="3" maxlength="250" [(ngModel)]="reason"></label>
+            <div class="line"><button [class.danger]="p.account_status==='active'">{{p.account_status==='active'?'Confirm suspension':'Confirm reactivation'}}</button>
+            <button type="button" class="light" (click)="confirm.set(false);error.set('')">Cancel</button></div>
+          </form>
+        }@else{
+          <button [class.danger]="p.account_status==='active'" (click)="reason='';confirm.set(true);error.set('');note.set('')">{{p.account_status==='active'?'Suspend access':'Reactivate access'}}</button>
+        }
+      </div>
+    }
+    <h3>Test results</h3>
+    <p>{{data.total}} attempts · {{data.completed}} graded · {{data.accuracy===null?'Accuracy unavailable':data.accuracy+'% accuracy on answered questions'}}</p>
+    @for(t of data.items;track t.id){
+      <article>
+        <div class="line"><strong class="grow">{{t.title}}</strong>
+          @if(t.score!==null){<b>{{t.score.toFixed(2)}} / {{t.max_score.toFixed(2)}}</b>}
+          @if(!data.profile){<button class="light" (click)="open(t.student_id)">{{t.full_name}} →</button>}
+        </div>
+        <p>{{date(t.started_at)}} · {{t.state}}</p>
+        @if(t.score!==null){<p>{{t.right_count}} correct · {{t.wrong_count}} wrong · {{t.question_count-t.right_count-t.wrong_count}} skipped</p>}
+      </article>
+    }@empty{<p>No attempts found.</p>}
+  }
+  @if(total()>10&&!confirm()){
+    <div class="line"><button class="light" [disabled]="!page" (click)="next(page-1)">Previous</button>
+    Page {{page+1}} <button class="light" [disabled]="(page+1)*10>=total()" (click)="next(page+1)">Next</button></div>
+  }
+</fieldset>
