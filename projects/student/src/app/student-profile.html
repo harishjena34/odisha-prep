@@ -7,13 +7,13 @@
   }
   @case ('view') {
     @if (saved(); as p) {
-      <h3>{{p.full_name}}</h3>
+      <h3><span class="avatar">{{p.full_name.slice(0,1).toUpperCase()}}</span>{{p.full_name}}</h3><div class="facts">
       <p>{{p.mobile}} · Unverified</p>
       <p>WhatsApp updates: {{ p.whatsapp_opt_in ? 'Requested' : 'Off' }}</p>
       @if (p.district) { <p>District: {{p.district}}</p> }
       @if (p.target_exam) { <p>Target exam: {{p.target_exam}}</p> }
       @if (p.preferred_language) { <p>Preferred language: {{p.preferred_language}}</p> }
-      @if (p.account_status === 'active') {
+      </div>@if (p.account_status === 'active') {
         <button (click)="edit()">Edit profile & preferences</button>
         <a href="#exams" (click)="explore.emit()">Explore exams →</a>
       } @else { <p role="alert">Your account is suspended. Contact support.</p> }

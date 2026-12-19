@@ -8,3 +8,7 @@ input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #afc6bb;
 button,a{display:block;text-align:center;border:0;border-radius:9px;margin-top:14px;width:100%;background:#116e5c;color:white;font-weight:650;font-size:14px;padding:12px}
 a,.cancel{color:#116e5c;background:#edf6f1}
 [role=alert]{color:#a13226}
+h3{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-.7px}
+.avatar{display:grid;place-items:center;flex:none;background:#ffe9b9;width:50px;height:50px;border-radius:50%}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px;margin:22px 0}
+.facts p{padding:14px;margin:0;border:1px solid #e4ebe5;border-radius:12px;background:#fafbf8;color:#224c42}

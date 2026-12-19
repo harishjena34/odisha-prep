@@ -1,94 +1,117 @@
 <header class="topbar">
-  <div class="shell nav">
-    <a class="brand" href="#" aria-label="Odisha Prep home">
-      <span class="brand-icon"><span>O</span></span>
-      <span>odisha<span class="brand-accent">prep.</span><small>EXAM PREPARATION</small></span>
-    </a>
-    <nav aria-label="Main navigation">
-      <a href="#exams">Explore exams</a>
-      <a href="#how">How it works</a>
-    </nav>
-    <app-account #account />
-  </div>
+ <div class="shell nav">
+  <a class="brand" href="#home" aria-label="Odisha Prep home"><img src="prep.svg" width="40" height="40" alt="">Odisha<span>Prep</span></a>
+  <nav aria-label="Main navigation">
+   <a href="#home" [class.here]="page()==='home'&&route()!=='#exams'">Home</a>
+   <a href="#exams" [class.here]="route()==='#exams'">Exams</a>
+   <a href="#tests" [class.here]="page()==='tests'">Mock tests</a>
+   <a href="#plans" [class.here]="page()==='plans'">Plans &amp; passes</a>
+  </nav>
+  <app-account #account />
+ </div>
 </header>
 <main>
-  <section class="hero">
-    <div class="shell hero-layout">
-      <div class="hero-copy">
-        <span class="eyebrow"><span class="status-dot"></span> Made for Odisha aspirants</span>
-        <h1>Prepare with purpose.<br><span>Test with confidence.</span></h1>
-        <p>Practice for teaching and Odisha government exams in one place. Find your exam and prepare at your own pace.</p>
-        <a class="primary" href="#exams">Explore exams <span aria-hidden="true">→</span></a>
-        <p class="odia" lang="or">ପ୍ରସ୍ତୁତିରୁ ସଫଳତା ପର୍ଯ୍ୟନ୍ତ</p>
-      </div>
-      <aside class="practice-preview" aria-label="Planned test experience">
-        <div class="preview-top"><span>YOUR PRACTICE SPACE</span><span class="tiny-dot"></span></div>
-        <h2>Know what to work on next.</h2>
-        <div class="preview-item"><span class="mini-icon">01</span><div><strong>Full-length mock tests</strong><small>Practice the complete exam pattern</small></div></div>
-        <div class="preview-item"><span class="mini-icon">02</span><div><strong>Topic-wise practice</strong><small>Work on your weaker subjects</small></div></div>
-        <div class="preview-item"><span class="mini-icon">03</span><div><strong>Results & explanations</strong><small>Review answers after each attempt</small></div></div>
-        <div class="preview-note">Planned features · not live yet</div>
-      </aside>
-    </div>
-  </section>
-  <section class="exam-section shell" id="exams">
-    <div class="section-title">
-      <div><p class="eyebrow plain">FIND YOUR EXAM</p><h2>What are you preparing for?</h2></div>
-      <div class="search"><label for="exam-search" class="sr-only">Search exams</label><input #queryBox id="exam-search" type="search" placeholder="Search exam or subject…" [value]="query()" (input)="query.set(queryBox.value); selected.set(null)"></div>
-    </div>
-    <div class="filters" aria-label="Filter by category">
-      <button type="button" [class.active]="category() === 'All'" [attr.aria-pressed]="category() === 'All'" (click)="chooseCategory('All')">All exams</button>
-      <button type="button" [class.active]="category() === 'Teaching'" [attr.aria-pressed]="category() === 'Teaching'" (click)="chooseCategory('Teaching')">Teaching</button>
-      <button type="button" [class.active]="category() === 'Government'" [attr.aria-pressed]="category() === 'Government'" (click)="chooseCategory('Government')">Government</button>
-    </div>
-    @if(account.client;as portal){
-      @if(account.user();as person){
-        @for(uid of [person.id];track uid){
-          @defer(on immediate){<exam-plans [db]="portal" />}
-        }
-      } @else { <button class="details-button" (click)="account.openLogin()">Sign in to view test series & passes →</button> }
+@if(page()==='home'){
+ <section class="hero" id="home">
+  <div class="shell hero-inner">
+   <div class="intro">
+    <div class="kicker"><i></i> Odisha exam preparation</div>
+    <h1>Prepare with purpose.<br><em>Test with confidence.</em></h1>
+    <p>Practise timed mock tests for Odisha teaching and government exams. Review every answer and track your progress.</p>
+    <div class="actions"><a class="cta" href="#exams">Explore exams <span>→</span></a><a class="secondary" href="#tests">Browse mock tests</a></div>
+   </div>
+   <img class="art" alt="" src="odisha.svg" fetchpriority="high">
+  </div>
+ </section>
+ <section class="shell catalogue" id="exams">
+  <div class="spread">
+   <div><div class="kicker">Exam catalogue</div><h2>Find your exam</h2></div>
+   <label class="search"><span class="sr-only">Search exam or subject</span><input type="search" placeholder="Search exam or subject" [value]="query()" (input)="query.set($any($event.target).value)"></label>
+  </div>
+  <div class="tabs">
+   @for(g of groups;track g){<button [attr.aria-pressed]="category()===g" (click)="chooseCategory(g)">{{g==='All'?'All exams':g}}</button>}
+  </div>
+  <div class="cards">
+   @for(e of filtered();track e.id){
+    <a [href]="'#tests/'+e.id" class="exam" [class.gov]="e.category==='Government'">
+     <div class="spread">
+      <svg viewBox="0 0 32 32" aria-hidden="true">
+       @if(e.category==='Teaching'){<path d="M2 12l14-7 14 7-14 7zM7 15v7q9 7 18 0v-7m4-2v10"/>}
+       @else{<path d="M3 12l13-8 13 8zM7 15v9m6-9v9m6-9v9m6-9v9M4 25h24M2 28h28"/>}
+      </svg>
+      <span class="tag">{{e.category}}</span>
+     </div>
+     <h3>{{e.name}}</h3><p>{{e.subtitle}}</p>
+     <div class="spread bottom"><b>{{e.mock_tests.length}} mock {{e.mock_tests.length===1?'test':'tests'}}</b><span aria-hidden="true">↗</span></div>
+    </a>
+   } @empty {
+    @if(catalogue.status()==='ready'&&catalogue.exams().length){<div class="empty">No exams match. <button (click)="query.set('');chooseCategory('All')">Clear filters</button></div>}
+   }
+  </div>
+ </section>
+} @else {
+ <section class="shell subpage">
+  <a href="#exams" class="back">← All exams</a>
+  @if(page()==='plans'){
+   <div class="kicker">Membership</div><h1>Plans &amp; passes</h1>
+   <p>A series unlocks selected tests. A pass covers all paid tests for a fixed period.</p>
+   @if(account.user() && account.client){
+    @for(person of [account.user()];track person?.id){
+     @defer(on immediate){<exam-plans [db]="account.client" />}
+     @loading{<p>Loading plans…</p>} @error{<p>Refresh to load plans.</p>}
     }
-    <div class="cards">
-      @for (exam of filtered(); track exam.id) {
-        <article class="exam-card">
-          <div class="card-top"><span class="exam-icon" [class]="exam.color" aria-hidden="true">{{exam.name.slice(0, 2).toUpperCase()}}</span><span class="category">{{exam.category}}</span></div>
-          <h3>{{exam.name}}</h3>
-          <p>{{exam.subtitle}}</p>
-          <button class="details-button" type="button" [attr.aria-expanded]="selected() === exam.id" (click)="selected.set(selected() === exam.id ? null : exam.id)">View details <span aria-hidden="true">→</span></button>
-          @if (selected() === exam.id) {
-            <div class="details">
-              @if (exam.subjects.length) { <h4>Subjects</h4> }
-              <ul>@for (subject of exam.subjects; track subject) { <li>{{subject}}</li> }</ul>
-              <h4>Mock tests</h4>
-              @for(test of exam.mock_tests;track test.id){
-                <p><strong>{{test.title}} · {{test.requires_access?'Paid':'Free'}}</strong></p>
-                <p>{{test.question_count}} questions · {{test.duration_minutes}} min · {{(test.question_count * test.correct_points).toFixed(2)}} marks</p>
-                <p>+{{test.correct_points}} correct · −{{test.penalty}} wrong</p>
-                <button type="button" class="details-button" (click)="account.user() ? practice.set(test) : account.openLogin()">{{account.user() ? 'Open test' : 'Sign in to practise'}} →</button>
-              } @empty { <p class="notice">No mock tests available yet.</p> }
-            </div>
-          }
-        </article>
-      } @empty {
-        @if(catalogue.status()==='loading'){<p class="empty">Loading exams…</p>}
-        @else if(catalogue.status()==='failed'){<p class="empty" role="alert">Could not load exams. Please try again.</p>}
-        @else if(!catalogue.exams().length){<p class="empty">No exams published yet.</p>}
-        @else {<p class="empty">No exams match your search. Try another exam name or subject.</p>}
-      }
-    </div>
-    <div class="filters"><button type="button" [disabled]="catalogue.status()==='loading'" (click)="selected.set(null);catalogue.load()">Refresh exams</button></div>
-  </section>
-  <section class="shell how" id="how">
-    <h2>How it works</h2>
-    <div class="how-grid">
-      <div><span>01</span><h3>Choose an exam</h3><p>Find the preparation category that suits your goal.</p></div>
-      <div><span>02</span><h3>Attempt a test</h3><p>Timed mock tests will help you practise exam strategy.</p></div>
-      <div><span>03</span><h3>Review your answers</h3><p>See results and understand where you can improve.</p></div>
-    </div>
-  </section>
+   }@else{
+    <div class="invite"><h2>See your options</h2><p>Sign in to view plans, check access and see your payment history.</p><button class="cta" (click)="account.openLogin()">Student login →</button></div>
+   }
+  }@else{
+   <div class="kicker">{{current()?.category||'Practice library'}}</div>
+   <h1>{{current()?.name||'Mock tests'}}</h1>
+   @if(current();as e){<p>{{e.subtitle}}</p><div class="subjects">@for(s of e.subjects;track $index){<span>{{s}}</span>}</div>}
+   <div class="spread tools">
+    <div class="tabs">@for(a of levels;track a){<button [attr.aria-pressed]="access()===a" (click)="access.set(a)">{{a==='All'?'All tests':a}}</button>}</div>
+    <label class="search"><span class="sr-only">Search mock tests</span><input type="search" placeholder="Search mock tests" [value]="search()" (input)="search.set($any($event.target).value)"></label>
+   </div>
+   <div class="cards">
+    @for(t of papers();track t.id){
+     <article class="paper">
+      <div class="spread"><b>{{t.exam}}</b><span class="tag" [class.paid]="t.requires_access">{{t.requires_access?'Paid':'Free'}}</span></div>
+      <h3>{{t.title}}</h3>
+      <p>{{t.question_count}} questions · {{t.duration_minutes}} min · {{+(t.question_count*t.correct_points).toFixed(2)}} marks</p>
+      <p>+{{t.correct_points}} correct · −{{t.penalty}} wrong</p>
+      <div class="bottom spread"><button class="cta" (click)="account.user()?practice.set(t):account.openLogin()">{{account.user()?'Open test':'Sign in to practise'}} →</button>
+       @if(t.requires_access){<a href="#plans">View plans</a>}
+      </div>
+     </article>
+    } @empty {
+     @if(catalogue.status()==='ready'&&catalogue.exams().length){
+      <div class="empty">No tests match this selection. <a href="#tests" (click)="search.set('');access.set('All')">See all mock tests →</a></div>
+     }
+    }
+   </div>
+  }
+ </section>
+}
+@if(page()!=='plans'){
+ <div class="shell reload">
+  @if(catalogue.status()==='loading'){<p role="status">Loading exams…</p>}
+  @else if(catalogue.status()==='failed'){<p role="alert">Could not load exams. Check your connection and try again.</p>}
+  @else if(!catalogue.exams().length){<p>No exams published yet.</p>}
+  <button [disabled]="catalogue.status()==='loading'" (click)="catalogue.load()">↻ Refresh exams</button>
+ </div>
+}
+@if(page()==='home'){
+ <section class="how shell">
+  <div class="kicker">How it works</div>
+  <h2>From practice to progress</h2>
+  <div class="cards">
+   <div><b>01</b><h3>Pick a paper</h3><p>Choose your exam, then filter mock tests by free or paid access.</p></div>
+   <div><b>02</b><h3>Practise on the clock</h3><p>Save answers as you go and flag tricky questions for review.</p></div>
+   <div><b>03</b><h3>Learn from results</h3><p>Check solutions and use subject accuracy to plan your next session.</p></div>
+  </div>
+ </section>
+}
 </main>
-<footer class="shell footer"><strong>odishaprep.</strong><span>Development preview · Payments disabled.</span></footer>
-
+<footer><div class="shell spread"><a class="brand" href="#home"><img src="prep.svg" width="32" height="32" alt="">Odisha<span>Prep</span></a><a href="#tests">Mock tests</a><a href="#plans">Plans &amp; passes</a><button (click)="account.openLogin()">{{account.user()?'My dashboard':'Student login'}}</button></div></footer>
 @if (practice(); as paper) {
   @if(account.user() && account.client) {
     @defer (on immediate) {

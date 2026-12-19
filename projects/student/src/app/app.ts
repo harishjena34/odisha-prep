@@ -1,7 +1,7 @@
 import { Plans } from './plans';
 import { Practice, type TestInfo } from './practice';
 import { Account } from './account';
-import { Component, inject, computed, signal } from '@angular/core';
+import { Component, HostListener, inject, computed, signal } from '@angular/core';
 
 import { Catalogue, type Category } from './catalogue';
 
@@ -12,10 +12,35 @@ import { Catalogue, type Category } from './catalogue';
   styleUrl: './app.css',
 })
 export class App {
+  readonly route = signal(window.location.hash);
+  readonly page = computed(()=>this.route()==='#plans'?'plans':this.route().startsWith('#tests')?'tests':'home');
+  readonly examId = computed(()=>this.page()==='tests'?this.route().split('/')[1]||'':'');
+  readonly current = computed(()=>this.catalogue.exams().find(e=>e.id===this.examId()));
+  readonly access = signal<'All'|'Free'|'Paid'>('All');
+  readonly levels = ['All','Free','Paid'] as const;
+  readonly groups = ['All','Teaching','Government'] as const;
+  readonly search = signal('');
+  readonly papers = computed(()=>{
+    const q=this.search().trim().toLowerCase();
+    return this.catalogue.exams().flatMap(e=>e.mock_tests.map(t=>({...t,exam:e.name,examId:e.id,category:e.category})))
+      .filter(t=>(!this.examId()||this.examId()===t.examId)
+       && (this.access()==='All'||t.requires_access===(this.access()==='Paid'))
+       && (t.title+' '+t.exam).toLowerCase().includes(q))
+      .sort((a,b)=>Number(a.requires_access)-Number(b.requires_access)||a.title.localeCompare(b.title,'en',{numeric:true}));
+  });
+  @HostListener('window:hashchange')
+  navigate(){
+    this.route.set(window.location.hash);
+    this.access.set('All');this.search.set('');
+    requestAnimationFrame(()=>{
+      if(this.route()==='#exams')document.getElementById('exams')?.scrollIntoView();
+      else window.scrollTo(0,0);
+    });
+  }
   protected practice = signal<TestInfo|null>(null);
   protected readonly category = signal<Category | 'All'>('All');
   protected readonly query = signal('');
-  protected readonly selected = signal<string | null>(null);
+
   protected readonly catalogue = inject(Catalogue);
   protected readonly filtered = computed(() => {
     const q = this.query().toLowerCase().trim();
@@ -26,6 +51,6 @@ export class App {
   });
   protected chooseCategory(category: Category | 'All'): void {
     this.category.set(category);
-    this.selected.set(null);
+
   }
 }

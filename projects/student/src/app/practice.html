@@ -1,4 +1,4 @@
-<dialog #paper aria-labelledby="test-heading" (cancel)="$event.preventDefault();close()">
+<dialog [class.wide]="attempt()?.state==='running' && !confirm()" #paper aria-labelledby="test-heading" (cancel)="$event.preventDefault();close()">
   <header>
     <div><small>ODISHA PREP · PRACTICE</small><h2 id="test-heading">{{attempt()?.title || test().title}}</h2></div>
     <button class="pale" [disabled]="busy()" (click)="close()">{{attempt()?.state==='running'?'Save & exit':'Close'}}</button>
@@ -20,6 +20,7 @@
         <div class="line"><button class="pale" (click)="confirm.set(false)">Go back</button>
           <button [disabled]="busy()||!!error()" (click)="send('finish')">Submit now</button></div>
       } @else {
+        <div class="work"><div>
         @if(a.questions[index()];as q){
           <p>Question {{index()+1}} of {{a.questions.length}} · {{q.subject}} · +{{a.points}} / −{{a.penalty}}</p>
           <h3>{{q.question}}</h3>
@@ -38,21 +39,26 @@
           @if(index()<a.questions.length-1){<button [disabled]="busy()" (click)="jump(index()+1)">Next →</button>}
           <button [disabled]="busy()||!!error()" (click)="confirm.set(true)">Submit test</button>
         </div>
-        <p>Questions · Green = answered · ★ = review</p>
+        </div><aside>
+        <b>Question navigator</b>
+        <p>{{answered()}} answered · {{a.questions.length-answered()}} left · {{flagged()}} marked</p>
         <div class="numbers">
           @for(item of a.questions;track $index;let j=$index){
-            <button class="pale" [class.active]="!!a.answers[j]" [class.here]="j===index()" [disabled]="busy()" (click)="jump(j)">{{j+1}}{{a.flags[j]?' ★':''}}</button>
+            <button class="pale" [attr.aria-current]="j===index()?'step':null" [attr.aria-label]="'Question '+(j+1)+(a.answers[j]?', answered':', unanswered')+(a.flags[j]?', marked':'')" [class.active]="!!a.answers[j]" [class.here]="j===index()" [disabled]="busy()" (click)="jump(j)">{{j+1}}{{a.flags[j]?' ★':''}}</button>
           }
         </div>
+        <p>Green = answered · ★ = review</p>
+        </aside></div>
       }
     } @else {
-      <p>{{a.expired?'Time expired · Saved answers graded':'Test submitted'}}</p>
+      <section class="result"><p>{{a.expired?'Time expired · Saved answers graded':'Test submitted'}}</p>
       <h2 class="score">{{a.score.toFixed(2)}} / {{(a.points*a.questions.length).toFixed(2)}}</h2>
-      <p>{{a.correct}} correct · {{a.wrong}} wrong · {{a.questions.length-a.correct-a.wrong}} skipped</p>
+      <p>{{a.correct}} correct · {{a.wrong}} wrong · {{a.questions.length-a.correct-a.wrong}} skipped</p></section>
       <div class="line"><button (click)="close()">Back to exams</button><button class="pale" [disabled]="busy()" (click)="send('retry')">Start new attempt</button></div>
       <h3>Review answers</h3>
       @for(q of a.questions;track $index;let j=$index){
-        <article>
+        <article [class.correct]="a.answers[j]===q.answer" [class.wrong]="a.answers[j]&&a.answers[j]!==q.answer">
+          <small>{{!a.answers[j]?'SKIPPED':a.answers[j]===q.answer?'CORRECT':'INCORRECT'}} · {{q.subject}}</small>
           <strong>{{j+1}}. {{q.question}}</strong>
           <p>Your answer: {{a.answers[j] ? a.answers[j]+'. '+q.options[letters.indexOf(a.answers[j])] : 'Skipped'}}</p>
           <p class="right">Correct: {{q.answer}}. {{q.options[letters.indexOf(q.answer || '')]}}</p>
@@ -63,7 +69,7 @@
   } @else if(!error()){
     @if(busy()){<p role="status">Loading test…</p>} @else {
       <h3>Before you start</h3>
-      <p>{{test().question_count}} questions · {{test().duration_minutes}} minutes</p>
+      <div class="brief"><div>Questions<b>{{test().question_count}}</b></div><div>Minutes<b>{{test().duration_minutes}}</b></div><div>Marks<b>{{+(test().question_count*test().correct_points).toFixed(2)}}</b></div></div>
       <p>Correct +{{test().correct_points}} · Wrong −{{test().penalty}} · Skipped 0</p>
       <p>Each answer saves online. The timer continues if you leave. Reopen the test to resume. Only answers saved before the deadline count.</p>
       <button (click)="send('begin')">Start test</button>

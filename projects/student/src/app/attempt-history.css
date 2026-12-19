@@ -10,3 +10,7 @@ button:disabled{opacity:.55;cursor:wait}
 .light{background:#edf6f1;color:#116e5c}
 .solution{border-left:3px solid #b3dacd;background:#f7f9f8;padding:8px 12px;margin:12px 0}
 [role=alert]{color:#9a2d1a}
+article{padding:18px;margin:12px 0;border:1px solid #d7e5df;border-radius:14px}
+section{background:#114e43;color:#f4faf7;text-align:center}
+section b{color:#ffdf9e}
+@media(max-width:430px){section{padding:12px 3px;gap:2px;font-size:11px}section b{font-size:17px}}

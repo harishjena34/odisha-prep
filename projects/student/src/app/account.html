@@ -1,17 +1,19 @@
 <button class="launch" type="button" (click)="changeMode(false); panel.showModal()">{{ user() ? 'My dashboard' : 'Student login' }}</button>
-<dialog #panel aria-labelledby="account-heading" [class.history]="section()!=='profile'"  (close)="section.set('profile');authForm.reset()">
+<dialog #panel aria-labelledby="account-heading" [class.workspace]="!!user()"  (close)="section.set('profile');authForm.reset()">
   <button class="close" type="button" aria-label="Close" (click)="panel.close()">×</button>
-  <small>ODISHA PREP</small>
+  <small><img src="prep.svg" alt="" width="30" height="30">ODISHA PREP</small>
   <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
   @if (user(); as student) {
     @if (client; as db) {
       @for (current of [student]; track current.id) {
-        <div class="tabs">
+        <div class="workspace-grid"><div class="tabs">
           <button [class.chosen]="section()==='profile'" [attr.aria-pressed]="section()==='profile'" (click)="section.set('profile')">My profile</button>
           <button [class.chosen]="section()==='history'" [attr.aria-pressed]="section()==='history'" (click)="section.set('history')">My attempts</button>
           <button [class.chosen]="section()==='stats'" [attr.aria-pressed]="section()==='stats'" (click)="section.set('stats')">Performance</button>
+          <a href="#plans" (click)="panel.close()">Plans &amp; passes ↗</a>
+          <a href="#tests" (click)="panel.close()">Mock tests ↗</a>
         </div>
-        <div [hidden]="section()!=='profile'" >
+        <div class="content"><div [hidden]="section()!=='profile'" >
           @defer (on immediate) { <student-profile [student]="current" [client]="db" (explore)="panel.close()" /> }
         </div>
         @if(section()==='stats'){
@@ -24,6 +26,7 @@
           @loading { <p>Loading attempts…</p> }
           @error { <p role="alert">Please refresh the page to load your history.</p> }
         }
+        </div></div>
       }
     }
     <button class="link" type="button" [disabled]="busy()" (click)="logout()">Sign out on this device</button>
