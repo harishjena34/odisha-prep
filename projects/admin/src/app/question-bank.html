@@ -1,0 +1,72 @@
+<section>
+  <div class="line"><h2>{{exam().name}} · Question bank</h2>
+    @if(mode()==='list'){<button class="alt" [disabled]="busy()" (click)="back.emit()">Back to exams</button>}
+    @else{<button class="alt" [disabled]="busy()" (click)="reset()">Cancel</button>}
+  </div>
+  @if(!exam().subjects.length){<p>Add subjects in Edit exam before creating questions.</p>}
+  <fieldset [disabled]="busy()">
+  @if(mode()==='list'){
+    <div class="line">
+      <button [disabled]="!exam().subjects.length" (click)="edit()">+ Add question</button>
+      <button class="alt" [disabled]="!exam().subjects.length" (click)="reset();mode.set('csv')">Import CSV</button>
+      <button class="alt" (click)="archived=!archived;reset();load()">{{archived?'View active':'View archived'}}</button>
+    </div>
+    <form class="line" (ngSubmit)="note.set('');load()">
+      <select aria-label="Subject" name="subject" [(ngModel)]="filter"><option value="">All subjects</option>
+        @for(s of exam().subjects;track s){<option>{{s}}</option>}
+      </select>
+      <input name="search" [(ngModel)]="search" type="search" placeholder="Search question text" aria-label="Question text">
+      <button>Search</button>
+    </form>
+  } @else if(mode()==='form'){
+    <form class="grid" (ngSubmit)="save()" ngNativeValidate>
+      <label>Subject<select required name="subject" [(ngModel)]="draft.subject">
+        @for(s of exam().subjects;track s){<option>{{s}}</option>}
+      </select></label>
+      <label>Chapter (optional)<input name="chapter" maxlength="150" [(ngModel)]="draft.chapter"></label>
+      <label>Language<select name="language" [(ngModel)]="draft.language"><option>English</option><option>Odia</option></select></label>
+      <label>Difficulty<select name="difficulty" [(ngModel)]="draft.difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></label>
+      <label class="wide">Question<textarea required rows="3" name="question" maxlength="4000" [(ngModel)]="draft.question"></textarea></label>
+      @for(letter of letters;track letter;let i=$index){
+        <label>Option {{letter}}<input required [name]="'option'+letter" maxlength="1200" [(ngModel)]="draft.options[i]"></label>
+      }
+      <label>Correct answer<select required name="answer" [(ngModel)]="draft.answer"><option value="">Select answer</option>
+        @for(letter of letters;track letter){<option>{{letter}}</option>}
+      </select></label>
+      <label class="wide">Explanation (optional)<textarea name="explanation" maxlength="5000" rows="2" [(ngModel)]="draft.explanation"></textarea></label>
+      <div class="wide"><button>{{original?'Update question':'Save question'}}</button></div>
+    </form>
+  } @else {
+    <p>Fill the CSV template using these subject names: {{exam().subjects.join(', ')}}.</p>
+    <p>Language: English or Odia. Difficulty: Easy, Medium or Hard. Answer: A, B, C or D. Use UTF-8 CSV, up to 100 questions and 2 MB per file.</p>
+    <div class="line"><button class="alt" (click)="template()">Download template</button>
+    <input #csv type="file" aria-label="Select CSV" accept=".csv" (change)="read(csv.files?.[0]);csv.value=''"></div>
+    @if(preview().length){
+      <div class="preview">@for(q of preview();track $index){
+        <details><summary>{{$index+1}}. {{q.question}} · {{q.subject}} · {{q.answer}}</summary>
+        <p>{{q.options.join(' · ')}}</p><p>{{q.explanation}}</p></details>
+      }</div>
+      <button (click)="save()">Import {{preview().length}} questions</button>
+    }
+  }
+  @if(busy()){<p role="status">Working…</p>}
+  @if(error()){<p role="alert">{{error()}}</p>}
+  @if(note()){<p role="status">{{note()}}</p>}
+  @if(mode()==='list'&&!busy()){
+    <p>{{total()}} {{archived?'archived':'active'}} questions</p>
+    @for(q of rows();track q.id){
+      <article>
+        <small>{{q.subject}} · {{q.chapter || 'No chapter'}} · {{q.language}} · {{q.difficulty}}</small>
+        <h3>{{q.question}}</h3>
+        <details><summary>Answer & explanation</summary>
+        @for(opt of q.options;track $index;let i=$index){<p [class.correct]="q.answer===letters[i]">{{letters[i]}}. {{opt}} {{q.answer===letters[i]?'✓':''}}</p>}
+        <p>{{q.explanation}}</p></details>
+        <div class="line">@if(!archived){<button class="alt" (click)="edit(q)">Edit</button>}
+        <button class="alt" (click)="save(q)">{{archived?'Restore':'Archive'}}</button></div>
+      </article>
+    }
+    @if(total()>20){<div class="line"><button [disabled]="page===0" (click)="load(page-1)">Previous</button>
+    Page {{page+1}}<button [disabled]="(page+1)*20>=total()" (click)="load(page+1)">Next</button></div>}
+  }
+  </fieldset>
+</section>
