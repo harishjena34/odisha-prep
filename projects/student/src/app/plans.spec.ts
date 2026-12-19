@@ -32,3 +32,35 @@ describe('Access requests',()=>{
   expect(activate.disabled).toBe(true);
  });
 });
+
+describe('Test payment recovery',()=>{
+ async function render(last:string){
+  const fixture=TestBed.createComponent(Plans);
+  const item={id:'p',title:'Recovery trial',rupees:99,months:0,tests:['t'],visible:true};
+  let paid=false;
+  const calls:string[]=[];
+  fixture.componentRef.setInput('db',{
+   rpc:async(name:string)=>({data:name==='exam_can_manage'?true:name==='cf_open_test_orders'?
+    (paid?[]:[{plan:'p',title:item.title,last,amount:99}]):
+    {plans:[item],tests:[],requests:paid?[{...item,plan:'p',state:'active'}]:[]}}),
+   functions:{invoke:async(_:string,args:{body:{action:string}})=>{
+     calls.push(args.body.action);paid=true;return {data:{state:'missing'}};
+   }}
+  });
+  fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
+  return {fixture,calls,item};
+ }
+ it('offers retry for failed checkout',async()=>{
+  const {fixture}=await render('FAILED');
+  expect(fixture.nativeElement.textContent).toContain('Retry checkout');
+ });
+ it('rechecks a pending payment and handles an earlier webhook',async()=>{
+  const {fixture,calls,item}=await render('PENDING');
+  expect(fixture.nativeElement.textContent).not.toContain('Retry checkout');
+  await fixture.componentInstance.pay(item,'start');
+  fixture.detectChanges();
+  expect(calls).toEqual(['check']);
+  expect(fixture.nativeElement.textContent).toContain('Access active');
+  expect(fixture.nativeElement.textContent).not.toContain('Unfinished orders');
+ });
+});

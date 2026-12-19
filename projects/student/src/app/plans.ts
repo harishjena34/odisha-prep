@@ -1,9 +1,10 @@
 import {PaymentHistory} from './payment-history';
-import {Component,input,signal,OnInit} from '@angular/core';
+import {Component,input,signal,OnInit,PendingTasks,inject} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
+interface Unfinished {plan:string;title:string;amount:number;last:string}
 interface Paper {id:string;title:string;live:boolean;paid:boolean}
 interface Plan {id:string;title:string;rupees:number;months:number;tests:string[];visible:boolean}
 interface Access extends Omit<Plan,'visible'> {
@@ -39,17 +40,38 @@ export class Plans implements OnInit {
  title=''; price:number|null=null; months=0; chosen=new Set<string>();
  readonly showPayments=signal(false);
  readonly sandbox=signal(false);
+ readonly unfinished=signal<Unfinished[]>([]);
+ readonly recoveryWarning=signal('');
+ private readonly tasks=inject(PendingTasks);
  readonly checking=signal('');
  ngOnInit(){
-   void this.act();
-   if(!this.admin())void this.checkTester();
+   this.tasks.run(()=>this.init());
+ }
+ private async init(){
+   if(!this.admin())await this.checkTester();
+   await this.act();
  }
  private async checkTester(){
    try{const {data}=await this.db().rpc('exam_can_manage');this.sandbox.set(data===true)}
    catch{this.sandbox.set(false)}
  }
- async pay(p:Plan,action:'start'|'check'){
+ private async openOrders(){
+   this.recoveryWarning.set('');
+   try{
+     const {data,error}=await this.db().rpc('cf_open_test_orders');
+     if(error || !Array.isArray(data))throw Error();
+     this.unfinished.set(data);
+   }catch{
+     this.unfinished.set([]);
+     this.recoveryWarning.set('Recovery list unavailable. Check Step 14 SQL and refresh before retrying.');
+   }
+ }
+ order(id:string){return this.unfinished().find(item=>item.plan===id)}
+ retryable(item:Unfinished){return ['FAILED','USER_DROPPED','CANCELLED','VOID'].includes(item.last)}
+ async pay(p:Pick<Plan,'id'|'title'>,action:'start'|'check'){
    if(this.busy() || !this.sandbox())return;
+   const prior=this.order(p.id);
+   if(action==='start' && prior && ['PENDING','SUCCESS'].includes(prior.last))action='check';
    this.busy.set(true);this.checking.set(p.id);this.note.set('Contacting sandbox…');
    const call=async (op:string)=>{
      const {data,error}=await this.db().functions.invoke('cashfree-test',{body:{plan:p.id,action:op}});
@@ -76,10 +98,16 @@ export class Plans implements OnInit {
        'Payment unconfirmed. Check payment again or reopen Test checkout.'));
    }catch{this.note.set('Check login, function deployment and checkout availability. Use Check payment after a payment.')}
    finally{this.busy.set(false)}
-   if(activated){
-     await this.act();
-     this.note.set('Sandbox payment verified for '+p.title+'. No real money taken. '+this.note());
-   }
+   const notice=this.note();
+   await this.act();
+   if(this.note())return;
+   const current=this.order(p.id);
+   const granted=this.store()?.requests.some(r=>r.plan===p.id && r.state==='active');
+   if(activated || (granted && !current)){
+     this.note.set('Access active for '+p.title+'. No real money taken.');
+   }else if(current && this.retryable(current)){
+     this.note.set('Last payment attempt did not complete. Retry checkout for '+p.title+'.');
+   }else this.note.set(notice);
  }
  status(p:Plan){
    return this.store()?.requests.find(r=>(r.plan===p.id || (p.months && r.months)) && ['pending','active'].includes(r.state))?.state;
@@ -94,6 +122,7 @@ export class Plans implements OnInit {
      const args=action==='create'?{p_title:this.title.trim(),p_rupees:this.price,p_months:this.months,p_tests:this.months?[]:[...this.chosen]}:{};
      const {data,error}=await this.db().rpc('plan_action',{p_action:action,p_id:id??null,...args});
      if(error){this.note.set(error.code==='P0001'?error.message:'Check your sign-in and Step 11 database setup. Refresh and try again.');return}
+     if(this.sandbox())await this.openOrders();
      this.verifiedId.set(null); this.store.set(data);
      if(action==='create'){this.title='';this.price=null;this.chosen.clear();this.note.set('Draft saved. Select Publish to list it.')}
      else if(action==='request')this.note.set('Request sent for manual review. No payment taken.');
