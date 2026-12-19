@@ -1,3 +1,4 @@
+import { Plans } from './plans';
 import { Practice, type TestInfo } from './practice';
 import { Account } from './account';
 import { Component, inject, computed, signal } from '@angular/core';
@@ -6,7 +7,7 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account, Practice],
+  imports: [Account, Practice, Plans],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

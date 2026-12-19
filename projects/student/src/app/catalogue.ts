@@ -3,7 +3,7 @@ import {supabaseConfig} from './supabase.config';
 
 export type Category = 'Teaching' | 'Government';
 interface Exam {
-  mock_tests:{id:string;title:string;duration_minutes:number;question_count:number;correct_points:number;penalty:number}[];
+  mock_tests:{id:string;title:string;duration_minutes:number;question_count:number;correct_points:number;penalty:number;requires_access:boolean}[];
   id:string; name:string; category:Category; subtitle:string; subjects:string[]; color:string;
 }
 @Injectable({providedIn:'root'})
@@ -18,7 +18,7 @@ export class Catalogue {
       const url=supabaseConfig.url.trim().replace(/\/$/,'');
       const key=supabaseConfig.publishableKey.trim();
       if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key.startsWith('sb_publishable_'))throw Error();
-      const res=await fetch(url+'/rest/v1/exam_catalogue?select=id,name,category,subtitle,subjects,mock_tests(id,title,duration_minutes,question_count,correct_points,penalty)&mock_tests.published=eq.true&published=eq.true&order=name.asc',{
+      const res=await fetch(url+'/rest/v1/exam_catalogue?select=id,name,category,subtitle,subjects,mock_tests(id,title,duration_minutes,question_count,correct_points,penalty,requires_access)&mock_tests.published=eq.true&published=eq.true&order=name.asc',{
         headers:{apikey:key},cache:'no-store',signal:AbortSignal.timeout(15000)
       });
       if(!res.ok)throw Error();

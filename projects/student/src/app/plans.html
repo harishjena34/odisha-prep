@@ -1,0 +1,62 @@
+<div class="row"><h3>{{admin()?'Manage plans':'Plans & access'}}</h3><button class="alt" [disabled]="busy()" (click)="act()">Refresh</button></div>
+<div role="status" class="note">{{busy()?'Updating…':note()}}</div>
+@if(store();as s){
+ @if(admin()){
+  <details><summary>1. Set free demos and paid tests</summary>
+   <p>New tests start paid. A free test opens to all active students. A series disappears from sale if an included test becomes free or unpublished.</p>
+   @for(t of s.tests;track t.id){
+    <div class="line row"><span>{{t.title}} · {{t.live?'Published':'Offline'}} · <strong>{{t.paid?'Paid':'Free'}}</strong></span>
+     <button class="alt" [disabled]="busy()" (click)="act(t.paid?'free':'paid',t.id,'Change '+t.title+' to '+(t.paid?'free':'paid')+'?')">{{t.paid?'Make free':'Make paid'}}</button></div>
+   } @empty {<p>Create a mock test first.</p>}
+  </details>
+  <details><summary>2. Create a test series or pass</summary>
+   <form #editor="ngForm" (ngSubmit)="act('create')">
+    <label>Plan name <input name="title" required minlength="2" maxlength="80" [(ngModel)]="title"></label>
+    <label>Price in ₹ <input name="price" type="number" required min="1" max="100000" step="1" [(ngModel)]="price"></label>
+    <label>Access <select name="months" [(ngModel)]="months">
+     <option [ngValue]="0">Test series · no expiry</option>
+     @for(n of [1,3,12];track n){<option [ngValue]="n">All tests · {{n}} month{{n===1?'':'s'}}</option>}
+    </select></label>
+    @if(!months){
+     <p>Choose published paid tests ({{chosen.size}} selected)</p>
+     @for(t of s.tests;track t.id){@if(t.live && t.paid){
+      <label><input type="checkbox" #pick [checked]="chosen.has(t.id)" (change)="pick.checked?chosen.add(t.id):chosen.delete(t.id)"> {{t.title}}</label>
+     }}
+    }
+    <p>To change price or contents later, hide this plan and create another. Existing grants stay valid.</p>
+    <button [disabled]="busy() || editor.invalid || (!months && !chosen.size)">Save draft</button>
+   </form>
+  </details>
+ } @else {
+  <p>Request access for manual approval. No online charge or auto-renewal. Passes start on approval. Refresh to check your status.</p>
+ }
+ <div class="tiles">
+ @for(p of s.plans;track p.id){
+  <article><strong>{{p.months?'ALL-TEST PASS':'TEST SERIES'}} · ₹{{p.rupees}}</strong>
+   <h3>{{p.title}}</h3>
+   @if(p.months){<p>{{p.months}} month{{p.months===1?'':'s'}} · All current and new paid tests</p>}
+   @else{<p>{{p.tests.length}} selected · No expiry</p><small>{{names(p.tests)}}</small>}
+   @if(admin()){
+    <button [disabled]="busy()" (click)="act(p.visible?'hide':'show',p.id)">{{p.visible?'Hide plan':'Publish'}}</button>
+   } @else if(status(p);as state){<strong>{{p.months?'Pass':'Series'}} · {{state}}</strong>}
+   @else {<button [disabled]="busy()" (click)="act('request',p.id,'Request '+p.title+' for ₹'+p.rupees+'? No money will be taken here.')">Request access</button>}
+  </article>
+ } @empty {<p>No plans listed yet.</p>}
+ </div>
+ <h3>{{admin()?'Access requests':'My requests & access'}}</h3>
+ @for(r of s.requests;track r.id){
+  <article><div class="row"><b>{{r.title}} · ₹{{r.rupees}}</b><strong>{{r.state}}</strong></div>
+   <small>{{r.requested|date:'medium'}} · {{r.months?r.months+' month pass':'Test series · no expiry'}}</small>
+   @if(r.expires){<p>Valid until {{r.expires|date:'medium'}}</p>}
+   @if(!r.months){<small>{{names(r.tests)}}</small>}
+   @if(admin()){
+    <small>{{r.name}} · {{r.student}}</small>
+    @if(r.state==='pending'){
+     <label><input type="checkbox" #verified (change)="verifiedId.set(verified.checked?r.id:null)" [checked]="verifiedId()===r.id"> I verified payment separately or authorised complimentary access.</label>
+     <div class="row"><button [disabled]="busy() || verifiedId()!==r.id" (click)="act('approve',r.id,'Activate '+r.title+' for '+r.name+'?')">Activate</button>
+     <button class="alt" [disabled]="busy()" (click)="act('decline',r.id,'Decline this request?')">Decline</button></div>
+    }
+   }
+  </article>
+ } @empty {<small>No requests yet.</small>}
+}

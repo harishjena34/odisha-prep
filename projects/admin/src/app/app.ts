@@ -1,3 +1,4 @@
+import { Plans } from '../../../student/src/app/plans';
 import { StudentManager } from './student-manager';
 import { ExamManager } from './exam-manager';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
@@ -8,8 +9,9 @@ interface Summary {
   profiles:number; active:number; suspended:number; opted_in:number;
   exams:{exam:string;total:number}[];
 }
-@Component({imports:[ExamManager,StudentManager],selector:'app-root',templateUrl:'./app.html',styleUrl:'./app.css'})
+@Component({imports:[ExamManager,StudentManager,Plans],selector:'app-root',templateUrl:'./app.html',styleUrl:'./app.css'})
 export class App {
+  protected showPlans=signal(false);
   protected client?:SupabaseClient;
   protected readonly showStudents=signal(false);
   protected readonly stats=signal<Summary|null>(null);

@@ -12,6 +12,10 @@
   </section>
   @if(client;as portal){
     <section class="chart">
+      <div class="bar"><h2>Test series & passes</h2><button class="outline" (click)="showPlans.set(!showPlans())">{{showPlans()?"Close":"Manage plans"}}</button></div>
+      @if(showPlans()){@defer(on immediate){<exam-plans [admin]="true" [db]="portal" />}}
+    </section>
+    <section class="chart">
       <div class="bar"><h2>Students & results</h2><button class="outline" [attr.aria-expanded]="showStudents()" (click)="showStudents.set(!showStudents())">{{showStudents()?"Close":"Manage students"}}</button></div>
       @if(showStudents()){
         @defer(on immediate){ <student-manager [db]="portal" (changed)="access()" (denied)="logout()" /> }

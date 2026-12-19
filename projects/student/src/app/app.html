@@ -41,6 +41,13 @@
       <button type="button" [class.active]="category() === 'Teaching'" [attr.aria-pressed]="category() === 'Teaching'" (click)="chooseCategory('Teaching')">Teaching</button>
       <button type="button" [class.active]="category() === 'Government'" [attr.aria-pressed]="category() === 'Government'" (click)="chooseCategory('Government')">Government</button>
     </div>
+    @if(account.client;as portal){
+      @if(account.user();as person){
+        @for(uid of [person.id];track uid){
+          @defer(on immediate){<exam-plans [db]="portal" />}
+        }
+      } @else { <button class="details-button" (click)="account.openLogin()">Sign in to view test series & passes →</button> }
+    }
     <div class="cards">
       @for (exam of filtered(); track exam.id) {
         <article class="exam-card">
@@ -54,7 +61,7 @@
               <ul>@for (subject of exam.subjects; track subject) { <li>{{subject}}</li> }</ul>
               <h4>Mock tests</h4>
               @for(test of exam.mock_tests;track test.id){
-                <p><strong>{{test.title}}</strong></p>
+                <p><strong>{{test.title}} · {{test.requires_access?'Paid':'Free'}}</strong></p>
                 <p>{{test.question_count}} questions · {{test.duration_minutes}} min · {{(test.question_count * test.correct_points).toFixed(2)}} marks</p>
                 <p>+{{test.correct_points}} correct · −{{test.penalty}} wrong</p>
                 <button type="button" class="details-button" (click)="account.user() ? practice.set(test) : account.openLogin()">{{account.user() ? 'Open test' : 'Sign in to practise'}} →</button>
