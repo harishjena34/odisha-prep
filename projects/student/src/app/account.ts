@@ -1,5 +1,5 @@
 import { StudentProfile } from './student-profile';
-import { Component, DestroyRef, inject, signal } from '@angular/core';
+import { Component, ElementRef, viewChild, DestroyRef, inject, signal } from '@angular/core';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { supabaseConfig } from './supabase.config';
 
@@ -11,8 +11,10 @@ import { supabaseConfig } from './supabase.config';
 })
 export class Account {
   private readonly destroyRef = inject(DestroyRef);
-  protected client?: SupabaseClient;
-  protected readonly user = signal<User | null>(null);
+  client?: SupabaseClient;
+  readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>("panel");
+  openLogin() { this.changeMode(false); this.panel().nativeElement.showModal(); }
+  readonly user = signal<User | null>(null);
   protected readonly busy = signal(false);
   protected readonly mode = signal<'login' | 'register'>('login');
   protected readonly error = signal('');

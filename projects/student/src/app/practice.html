@@ -1,0 +1,72 @@
+<dialog #paper aria-labelledby="test-heading" (cancel)="$event.preventDefault();close()">
+  <header>
+    <div><small>ODISHA PREP · PRACTICE</small><h2 id="test-heading">{{attempt()?.title || test().title}}</h2></div>
+    <button class="pale" [disabled]="busy()" (click)="close()">{{attempt()?.state==='running'?'Save & exit':'Close'}}</button>
+  </header>
+  @if(error()){<div role="alert">{{error()}} <button class="pale" (click)="send('status')" [disabled]="busy()">Reload saved state</button></div>}
+  @if(attempt();as a){
+    @if(a.state==='running'){
+      <div class="line">
+        <strong>{{answered()}} of {{a.questions.length}} answered</strong>
+        <b class="timer" [class.warn]="seconds()<=60">{{clock()}}</b>
+      </div>
+      <progress [value]="answered()" [max]="a.questions.length" aria-label="Answered"></progress>
+      @if(!seconds()){
+        <p role="status">Checking the deadline and final score. Reconnect if offline.</p>
+      } @else if(confirm()){
+        <h3>Submit your test?</h3>
+        <p>{{answered()}} answered · {{a.questions.length-answered()}} skipped · {{flagged()}} marked for review</p>
+        <p>Marked questions with a saved answer will count. Submission is final.</p>
+        <div class="line"><button class="pale" (click)="confirm.set(false)">Go back</button>
+          <button [disabled]="busy()||!!error()" (click)="send('finish')">Submit now</button></div>
+      } @else {
+        @if(a.questions[index()];as q){
+          <p>Question {{index()+1}} of {{a.questions.length}} · {{q.subject}} · +{{a.points}} / −{{a.penalty}}</p>
+          <h3>{{q.question}}</h3>
+          <fieldset [disabled]="busy()||!!error()">
+            <legend>Choose one answer</legend>
+            @for(opt of q.options;track $index;let j=$index){
+              <button class="choice" [class.active]="a.answers[index()]===letters[j]" [attr.aria-pressed]="a.answers[index()]===letters[j]" (click)="send('answer',letters[j])"><b>{{letters[j]}}</b>{{opt}}</button>
+            }
+            <div class="line"><button class="pale" (click)="send('flag')">{{a.flags[index()]?'Remove review mark':'Mark for review'}}</button>
+              <button class="pale" [disabled]="!a.answers[index()]" (click)="send('answer')">Clear answer</button></div>
+          </fieldset>
+        }
+        <p role="status">{{busy()?'Saving…':error()?'Reload to verify the latest answer.':'Synced · Timer keeps running if you exit.'}}</p>
+        <div class="line">
+          <button class="pale" [disabled]="busy()||index()===0" (click)="jump(index()-1)">Previous</button>
+          @if(index()<a.questions.length-1){<button [disabled]="busy()" (click)="jump(index()+1)">Next →</button>}
+          <button [disabled]="busy()||!!error()" (click)="confirm.set(true)">Submit test</button>
+        </div>
+        <p>Questions · Green = answered · ★ = review</p>
+        <div class="numbers">
+          @for(item of a.questions;track $index;let j=$index){
+            <button class="pale" [class.active]="!!a.answers[j]" [class.here]="j===index()" [disabled]="busy()" (click)="jump(j)">{{j+1}}{{a.flags[j]?' ★':''}}</button>
+          }
+        </div>
+      }
+    } @else {
+      <p>{{a.expired?'Time expired · Saved answers graded':'Test submitted'}}</p>
+      <h2 class="score">{{a.score.toFixed(2)}} / {{(a.points*a.questions.length).toFixed(2)}}</h2>
+      <p>{{a.correct}} correct · {{a.wrong}} wrong · {{a.questions.length-a.correct-a.wrong}} skipped</p>
+      <div class="line"><button (click)="close()">Back to exams</button><button class="pale" [disabled]="busy()" (click)="send('retry')">Start new attempt</button></div>
+      <h3>Review answers</h3>
+      @for(q of a.questions;track $index;let j=$index){
+        <article>
+          <strong>{{j+1}}. {{q.question}}</strong>
+          <p>Your answer: {{a.answers[j] ? a.answers[j]+'. '+q.options[letters.indexOf(a.answers[j])] : 'Skipped'}}</p>
+          <p class="right">Correct: {{q.answer}}. {{q.options[letters.indexOf(q.answer || '')]}}</p>
+          @if(q.explanation){<p>{{q.explanation}}</p>}
+        </article>
+      }
+    }
+  } @else if(!error()){
+    @if(busy()){<p role="status">Loading test…</p>} @else {
+      <h3>Before you start</h3>
+      <p>{{test().question_count}} questions · {{test().duration_minutes}} minutes</p>
+      <p>Correct +{{test().correct_points}} · Wrong −{{test().penalty}} · Skipped 0</p>
+      <p>Each answer saves online. The timer continues if you leave. Reopen the test to resume. Only answers saved before the deadline count.</p>
+      <button (click)="send('begin')">Start test</button>
+    }
+  }
+</dialog>

@@ -1,3 +1,4 @@
+import { Practice, type TestInfo } from './practice';
 import { Account } from './account';
 import { Component, inject, computed, signal } from '@angular/core';
 
@@ -5,11 +6,12 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account],
+  imports: [Account, Practice],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App {
+  protected practice = signal<TestInfo|null>(null);
   protected readonly category = signal<Category | 'All'>('All');
   protected readonly query = signal('');
   protected readonly selected = signal<string | null>(null);

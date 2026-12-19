@@ -8,7 +8,7 @@
       <a href="#exams">Explore exams</a>
       <a href="#how">How it works</a>
     </nav>
-    <app-account />
+    <app-account #account />
   </div>
 </header>
 <main>
@@ -57,7 +57,7 @@
                 <p><strong>{{test.title}}</strong></p>
                 <p>{{test.question_count}} questions · {{test.duration_minutes}} min · {{(test.question_count * test.correct_points).toFixed(2)}} marks</p>
                 <p>+{{test.correct_points}} correct · −{{test.penalty}} wrong</p>
-                <p class="notice">Attempts not open yet.</p>
+                <button type="button" class="details-button" (click)="account.user() ? practice.set(test) : account.openLogin()">{{account.user() ? 'Open test' : 'Sign in to practise'}} →</button>
               } @empty { <p class="notice">No mock tests available yet.</p> }
             </div>
           }
@@ -81,3 +81,12 @@
   </section>
 </main>
 <footer class="shell footer"><strong>odishaprep.</strong><span>Development preview · Payments disabled.</span></footer>
+
+@if (practice(); as paper) {
+  @if(account.user() && account.client) {
+    @defer (on immediate) {
+      <student-practice [db]="account.client" [test]="paper" (exit)="practice.set(null)" />
+    } @loading {<p role="status">Opening test…</p>}
+    @error {<button (click)="practice.set(null)">Test failed to load. Close and refresh.</button>}
+  } @else {<button (click)="practice.set(null);account.openLogin()">Sign in again</button>}
+}
