@@ -1,15 +1,17 @@
+import { StudentProfile } from './student-profile';
 import { Component, DestroyRef, inject, signal } from '@angular/core';
 import { createClient, type SupabaseClient, type User } from '@supabase/supabase-js';
 import { supabaseConfig } from './supabase.config';
 
 @Component({
   selector: 'app-account',
+  imports: [StudentProfile],
   templateUrl: './account.html',
   styleUrl: './account.css',
 })
 export class Account {
   private readonly destroyRef = inject(DestroyRef);
-  private client?: SupabaseClient;
+  protected client?: SupabaseClient;
   protected readonly user = signal<User | null>(null);
   protected readonly busy = signal(false);
   protected readonly mode = signal<'login' | 'register'>('login');

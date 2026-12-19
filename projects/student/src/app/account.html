@@ -4,9 +4,11 @@
   <small>ODISHA PREP</small>
   <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
   @if (user(); as student) {
-    <p>Signed in as <strong>{{ student.user_metadata['full_name'] || student.email }}</strong></p>
-    <p>{{ student.email }}</p>
-    <a class="action" href="#exams" (click)="panel.close()">Explore exams →</a>
+    @if (client; as db) {
+      @for (current of [student]; track current.id) {
+        @defer (on immediate) { <student-profile [student]="current" [client]="db" (explore)="panel.close()" /> }
+      }
+    }
     <button class="link" type="button" [disabled]="busy()" (click)="logout()">Sign out on this device</button>
   }
   <form #authForm [hidden]="!!user()" (submit)="submit($event, authForm)">

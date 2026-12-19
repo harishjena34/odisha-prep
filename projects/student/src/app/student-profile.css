@@ -1,0 +1,10 @@
+fieldset{border:0;padding:0;margin:0;min-width:0}
+h3{margin:14px 0 6px}
+p,.opt{font-size:14px;color:#44645a;margin:6px 0}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0}
+input,select{width:100%;padding:10px;border-radius:8px;border:1px solid #afc6bb;font:inherit;font-size:16px;font-weight:400;margin-top:4px;background:white;color:#143b32}
+.opt{display:flex;gap:10px;align-items:flex-start;background:#eff7f4;padding:12px;border-radius:8px;font-weight:400;font-size:13px;cursor:pointer}
+.opt input{width:18px;height:18px;flex:none;accent-color:#116e5c}
+button,a{display:block;text-align:center;border:0;border-radius:9px;margin-top:14px;width:100%;background:#116e5c;color:white;font-weight:650;font-size:14px;padding:12px}
+a,.cancel{color:#116e5c;background:#edf6f1}
+[role=alert]{color:#a13226}
