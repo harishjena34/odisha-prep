@@ -11,7 +11,7 @@ interface Summary {
   profiles:number; active:number; suspended:number; opted_in:number;
   exams:{exam:string;total:number}[];
 }
-@Component({imports:[ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrl:'./app.css'})
+@Component({imports:[ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrls: ['./app.css', './signin-and-responsive.css']})
 export class App {
   protected readonly page=signal<Page>('Overview');
   protected readonly menu=signal(false);

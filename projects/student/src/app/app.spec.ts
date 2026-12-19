@@ -1,5 +1,15 @@
+import { supabaseConfig } from './supabase.config';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
+
+// Render navigation without opening a real auth session or fetching the live catalogue.
+const originalConfig = { ...supabaseConfig };
+beforeEach(() => {
+  Object.assign(supabaseConfig, { url: '', publishableKey: '' });
+});
+afterEach(() => {
+  Object.assign(supabaseConfig, originalConfig);
+});
 
 describe('App', () => {
   beforeEach(async () => {

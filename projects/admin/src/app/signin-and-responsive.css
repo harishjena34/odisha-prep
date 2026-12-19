@@ -1,0 +1,35 @@
+.signin{min-height:100dvh;display:grid;grid-template-columns:48% 52%;background:#fffefa}
+.picture{position:relative;isolation:isolate;background:#fff6e4;padding:6vh 5vw 0;overflow:hidden;min-height:650px}
+.picture small{display:block;color:#146653;margin-top:10vh}
+.picture h2{font-size:clamp(36px,4vw,68px);margin-top:16px}
+.art{position:absolute;bottom:0;right:0;width:100%;max-height:53%;object-fit:contain;object-position:right bottom;z-index:-1}
+.formwrap{align-self:center;margin:40px auto;width:min(78%,410px)}
+.formwrap .brand{display:none}
+.login p{margin:12px 0 28px;font-size:16px}
+.login input,.login button{width:100%;display:block;padding:14px;border-radius:10px;font-size:16px}
+label{font-weight:bold;font-size:14px;display:block;margin:18px 0}
+.login input{margin-top:7px;background:white;font-weight:400;border:1px solid #bccdc5}
+.login button{margin-top:28px}
+p[role=alert]{color:#a43324;background:#fff1e9;border-radius:10px;padding:12px}
+@media(max-width:1120px){
+ .layout{--side:217px}aside{padding-inline:10px}
+ .box,article,.strip{padding:18px}.panels,.metrics{gap:12px}
+ .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:890px){
+ .mobile{display:flex;padding:6px;margin-left:auto;font-size:24px}
+ header .mobile{margin:0}
+ aside{display:none}aside.open{display:flex;width:min(280px,88vw)}
+ .shade{display:block;border-radius:0;position:fixed;inset:0;background:#061d1999;z-index:3;width:100%}
+ main.page{margin-left:0}
+ header{position:sticky;top:0;z-index:2;padding-block:12px}
+ .picture{display:none}.signin{display:block;padding:5vh 0;background:linear-gradient(#fff7e8,#f0f7f2)}
+ .formwrap{width:min(89%,440px)}.formwrap .brand{display:flex;margin-bottom:38px}
+}
+@media(max-width:700px){
+ .panels{grid-template-columns:100%}.wrap{padding-top:22px}
+ .heading{margin-bottom:19px}h1{font-size:32px}h2{font-size:18px}
+ .metrics article{padding:15px 11px;font-size:13px}.metrics b{font-size:29px}
+ .box{padding:15px}header{font-size:14px;gap:7px}.badge{font-size:11px;padding:6px 9px}
+ .strip{gap:9px}.strip button{font-size:13px;padding:10px}
+}

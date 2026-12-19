@@ -10,7 +10,7 @@ import { Catalogue, type Category } from './catalogue';
   selector: 'app-root',
   imports: [Account, Practice, Plans, SiteFooter],
   templateUrl: './app.html',
-  styleUrl: './app.css',
+  styleUrls: ['./app.css', './catalogue-and-responsive.css'],
 })
 export class App {
   readonly route = signal(window.location.hash);
