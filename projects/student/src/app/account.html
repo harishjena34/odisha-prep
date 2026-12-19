@@ -1,8 +1,8 @@
 <button class="launch" type="button" (click)="changeMode(false); panel.showModal()">{{ user() ? 'My dashboard' : 'Student login' }}</button>
-<dialog #panel aria-labelledby="account-heading" [class.workspace]="!!user()"  (close)="section.set('profile');authForm.reset()">
+<dialog #panel aria-labelledby="account-heading" [class.workspace]="!!user()"  (close)="section.set('profile');resetting.set(false);authForm.reset()">
   <button class="close" type="button" aria-label="Close" (click)="panel.close()">×</button>
   <small><img src="prep.svg" alt="" width="30" height="30">UTKALMOCK</small>
-  <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
+  <h2 id="account-heading">{{ resetting() && !user() ? 'Reset password' : user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
   @if (user(); as student) {
     @if (client; as db) {
       @for (current of [student]; track current.id) {
@@ -31,7 +31,10 @@
     }
     <button class="link" type="button" [disabled]="busy()" (click)="logout()">Sign out on this device</button>
   }
-  <form #authForm [hidden]="!!user()" (submit)="submit($event, authForm)">
+  @if (resetting() && !user()) {
+    <password-reset (back)="resetting.set(false)" />
+  }
+  <form #authForm [hidden]="!!user() || resetting()" (submit)="submit($event, authForm)">
     @if (!ready()) {
       <p class="notice">Setup required. Add your Supabase project URL and publishable key in supabase.config.ts, then restart the student app.</p>
     }
@@ -40,8 +43,11 @@
       <label>Full name<input name="name" required maxlength="80" autocomplete="name"></label>
     }
     <label>Email<input type="email" required name="email" autocomplete="email"></label>
-    <label>Password<input type="password" required name="password" [minLength]="mode() === 'register' ? 8 : 1" [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"></label>
+    <password-field [newPassword]="mode() === 'register'" [disabled]="!ready() || busy()" />
     @if (mode() === 'register') { <p>Use at least 8 characters.</p> }
+    @if (mode()==='login') {
+      <button type="button" class="forgot" [disabled]="!ready() || busy()" (click)="authForm.reset();changeMode(false);resetting.set(true)">Forgot password?</button>
+    }
     <button class="action" type="submit" [disabled]="!ready() || busy()">{{ busy() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : 'Create account' }}</button>
     <button class="link" type="button" [disabled]="busy()" (click)="authForm.reset(); changeMode(mode() === 'login')">{{ mode() === 'login' ? 'New here? Create an account' : 'Already registered? Sign in' }}</button>
   </form>

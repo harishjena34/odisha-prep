@@ -48,4 +48,24 @@ describe('Student account', () => {
     expect(root.querySelector('[role=alert]')?.textContent).toContain('Invalid credentials');
     expect(form.hidden).toBe(false);
   });
+  it('toggles without submitting and hides the password on switching to registration', () => {
+    const {f,form} = mount();
+    const field = form.querySelector<HTMLInputElement>('[name=password]')!;
+    const toggle = form.querySelector<HTMLButtonElement>('password-field button')!;
+    field.value = 'demo-password';
+    expect(field.type).toBe('password');
+    toggle.click(); f.detectChanges();
+    expect(field.type).toBe('text');
+    expect(new FormData(form).get('password')).toBe('demo-password');
+    expect(auth.signInWithPassword).not.toHaveBeenCalled();
+    toggle.click(); f.detectChanges();
+    expect(field.type).toBe('password');
+    toggle.click(); f.detectChanges();
+    form.querySelector<HTMLButtonElement>('.link')!.click(); f.detectChanges();
+    expect(field.type).toBe('password');
+    expect(field.autocomplete).toBe('new-password');
+    expect(field.value).toBe('');
+    toggle.click(); f.detectChanges();
+    expect(field.type).toBe('text');
+  });
 });

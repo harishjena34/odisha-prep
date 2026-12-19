@@ -1,3 +1,5 @@
+import { PasswordField } from '../../../student/src/app/password-field';
+import { PasswordReset } from '../../../student/src/app/password-reset';
 import {PaymentHistory} from '../../../student/src/app/payment-history';
 import { Plans } from '../../../student/src/app/plans';
 import { StudentManager } from './student-manager';
@@ -11,7 +13,7 @@ interface Summary {
   profiles:number; active:number; suspended:number; opted_in:number;
   exams:{exam:string;total:number}[];
 }
-@Component({imports:[ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrls: ['./app.css', './signin-and-responsive.css']})
+@Component({imports:[PasswordField, PasswordReset,ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrls: ['./app.css', './signin-and-responsive.css']})
 export class App {
   protected readonly page=signal<Page>('Overview');
   protected readonly menu=signal(false);
@@ -61,6 +63,7 @@ export class App {
   protected readonly message=signal('');
   protected readonly configured=signal(false);
   protected readonly refreshed=signal('');
+  protected readonly resetting = signal(false);
   constructor(){
     const url=supabaseConfig.url.trim().replace(/\/$/,'');
     const key=supabaseConfig.publishableKey.trim();

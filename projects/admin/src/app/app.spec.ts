@@ -44,3 +44,16 @@ it('does not query data on invalid login',async()=>{
   await submit();
   expect(api.rpc).not.toHaveBeenCalled();
 });
+it('shows and hides the admin password without signing in',()=>{
+  const f=TestBed.createComponent(App);
+  f.detectChanges();
+  const root=f.nativeElement as HTMLElement;
+  const input=root.querySelector<HTMLInputElement>('[name=password]')!;
+  const button=root.querySelector<HTMLButtonElement>('password-field button')!;
+  expect(input.type).toBe('password');
+  button.click(); f.detectChanges();
+  expect(input.type).toBe('text');
+  expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
+  input.form!.reset(); f.detectChanges();
+  expect(input.type).toBe('password');
+});

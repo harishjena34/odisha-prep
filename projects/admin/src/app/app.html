@@ -103,14 +103,20 @@
   <div class="formwrap">
    <div class="brand"><img src="prep.svg" alt="">Utkal<span>Mock</span></div>
   <section class="login">
+    @if (resetting()) {
+      <h1>Reset password</h1>
+      <password-reset (back)="resetting.set(false)" />
+    } @else {
     <h1>Admin sign in</h1>
     <p>Use an account approved for UtkalMock administration.</p>
     @if (!configured()){<p role="alert">Check the student app’s Supabase project URL and publishable key.</p>}
     <form #credentials (submit)="access($event, credentials)">
       <label>Email address<input type="email" name="email" autocomplete="username" required></label>
-      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      <password-field [disabled]="!configured() || busy()" />
       @if (message()) {<p role="alert">{{message()}}</p>}
       <button type="submit" [disabled]="busy() || !configured()">{{busy()?'Checking access…':'Sign in'}}</button>
     </form>
+    <button class="forgot" type="button" [disabled]="busy() || !configured()" (click)="message.set('');resetting.set(true)">Forgot password?</button>
+    }
   </section>
   </div></main>}

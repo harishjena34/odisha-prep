@@ -37,3 +37,4 @@ dialog.workspace{width:min(1030px,96vw);max-height:92dvh;overscroll-behavior:con
  .content{padding:14px}
  .tabs a{font-size:12px;text-decoration:underline}
 }
+.forgot{display:block;background:none;color:#116754;margin:8px 0 0 auto;padding:5px 0}

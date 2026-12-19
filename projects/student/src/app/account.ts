@@ -1,3 +1,5 @@
+import { PasswordField } from './password-field';
+import { PasswordReset } from './password-reset';
 import {PerformancePanel} from './performance-panel';
 import { AttemptHistory } from './attempt-history';
 import { StudentProfile } from './student-profile';
@@ -7,7 +9,7 @@ import { supabaseConfig } from './supabase.config';
 
 @Component({
   selector: 'app-account',
-  imports: [StudentProfile, AttemptHistory, PerformancePanel],
+  imports: [PasswordField, PasswordReset, StudentProfile, AttemptHistory, PerformancePanel],
   templateUrl: './account.html',
   styleUrl: './account.css',
 })
@@ -29,6 +31,7 @@ export class Account {
   protected readonly notice = signal('');
   protected readonly ready = signal(false);
 
+  protected readonly resetting = signal(false);
   constructor() {
     const url = supabaseConfig.url.trim().replace(/\/$/, '');
     const key = supabaseConfig.publishableKey.trim();
