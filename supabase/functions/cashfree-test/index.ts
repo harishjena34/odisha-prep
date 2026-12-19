@@ -1,4 +1,4 @@
-// Sandbox only. Never accept a price, user ID, payment result or order ID from Angular.
+// Sandbox only. History sync accepts a local UUID after authentication. The server constructs the Cashfree reference.
 const cors = {
   'Access-Control-Allow-Origin':'*',
   'Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
@@ -21,8 +21,9 @@ Deno.serve(async (req:Request)=>{
     const user=await timed(base+'/auth/v1/user',{headers:{apikey:pub,Authorization:auth}});
     if(!user.ok)return reply({error:'Sign in again'},401);
     const uid=(await user.json()).id;
-    const {plan,action}=await req.json();
-    if(!uid || typeof plan!=='string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(plan) || !['start','check'].includes(action))
+    const {plan,action,orderKey}=await req.json();
+    const target=action==='sync'?orderKey:plan;
+    if(!uid || typeof target!=='string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(target) || !['start','check','sync'].includes(action))
       return reply({error:'Invalid request'},400);
     const cfHeaders={'x-client-id':env('CASHFREE_APP_ID').trim(),'x-client-secret':env('CASHFREE_SECRET_KEY').trim(),
       'x-api-version':'2025-01-01','Content-Type':'application/json'};
@@ -37,6 +38,30 @@ Deno.serve(async (req:Request)=>{
       if(!r.ok)throw new Notice(result.code==='P0001'?result.message:'Check Step 12 SQL and server configuration.');
       return result;
     }
+    async function syncAttempts(id:string){
+      const headers:Record<string,string>={apikey:key,'Content-Type':'application/json'};
+      if(key.startsWith('eyJ'))headers.Authorization='Bearer '+key;
+      async function details(rows?:unknown[]){
+        const result=await timed(base+'/rest/v1/rpc/cf_test_details',{method:'POST',headers,
+          body:JSON.stringify({p_actor:uid,p_order:id,p_rows:rows??null})});
+        if(!result.ok)throw new Notice('Check admin access and Step 13 database setup.');
+        return result.json();
+      }
+      const meta=await details();
+      const r=await fetch('https://sandbox.cashfree.com/pg/orders/'+encodeURIComponent(meta.id)+'/payments',
+        {headers:cfHeaders,signal:AbortSignal.timeout(6000)});
+      if(!r.ok)throw new Notice('Cashfree attempt list unavailable. Retry later.');
+      const list=await r.json();
+      if(!Array.isArray(list))throw new Notice('Unexpected response. Retry later.');
+      const rows=list.map(x=>{
+        if(x.order_id!==meta.id || x.order_currency!=='INR' || Number(x.order_amount)!==meta.amount ||
+          !x.cf_payment_id || !x.payment_time || !x.payment_status)throw new Notice('Attempt details did not match. No changes made.');
+        return {payment_id:String(x.cf_payment_id),status:x.payment_status,attempted:x.payment_time};
+      });
+      await details(rows);
+      return {state:'synced',count:rows.length};
+    }
+    if(action==='sync')return reply(await syncAttempts(orderKey));
     const order=await rpc(action);
     if(order.state==='missing')return reply({state:'missing'});
     const api='https://sandbox.cashfree.com/pg/orders';
@@ -52,8 +77,13 @@ Deno.serve(async (req:Request)=>{
     const cf=await response.json();
     if(cf.order_id!==oid || cf.order_currency!=='INR' || Number(cf.order_amount)!==order.amount ||
       cf.customer_details?.customer_id!==customer)throw new Notice('Order mismatch. Access blocked.');
-    if(cf.order_status==='PAID')return reply(await rpc('paid',order.id));
-    if(['EXPIRED','TERMINATED'].includes(cf.order_status))return reply(await rpc('close',order.id));
+    const settled=cf.order_status==='PAID'?'paid':['EXPIRED','TERMINATED'].includes(cf.order_status)?'close':null;
+    // Reporting never decides access. Complete the original verification before optional logging.
+    const result=settled?await rpc(settled,order.id):null;
+    if(action==='check' || settled){
+      try{await syncAttempts(order.id)}catch{ /* Admin can refresh this order later. */ }
+    }
+    if(result)return reply(result);
     if(action==='start' && cf.order_status==='ACTIVE' && cf.payment_session_id)
       return reply({state:'checkout',session:cf.payment_session_id});
     return reply({state:'pending'});

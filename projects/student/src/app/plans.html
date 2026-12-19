@@ -1,5 +1,9 @@
 <div class="row"><h3>{{admin()?'Manage plans':'Plans & access'}}</h3><button class="alt" [disabled]="busy()" (click)="act()">Refresh</button></div>
 <div role="status" class="note">{{busy()?'Updating…':note()}}</div>
+@if(!admin()){
+ <button class="alt" [attr.aria-expanded]="showPayments()" (click)="showPayments.set(!showPayments())">{{showPayments()?'Close payment history':'Payment history'}}</button>
+ @if(showPayments()){@defer(on immediate){<payment-history [db]="db()" />} @loading {<p>Loading payments…</p>} @error {<p>Refresh to retry.</p>}}
+}
 @if(store();as s){
  @if(admin()){
   <details><summary>1. Set free demos and paid tests</summary>

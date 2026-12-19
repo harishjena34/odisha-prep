@@ -1,3 +1,4 @@
+import {PaymentHistory} from './payment-history';
 import {Component,input,signal,OnInit} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
@@ -11,7 +12,7 @@ interface Access extends Omit<Plan,'visible'> {
 interface Store {tests:Paper[];plans:Plan[];requests:Access[]}
 
 @Component({
- selector:'exam-plans', imports:[FormsModule,DatePipe],templateUrl:'./plans.html',
+ selector:'exam-plans', imports:[FormsModule,DatePipe,PaymentHistory],templateUrl:'./plans.html',
  styles:`
  :host{display:block;color:#173d35;background:white;border:1px solid #cfe4db;border-radius:18px;padding:clamp(14px,3vw,26px);margin:16px 0 26px;overflow-wrap:anywhere}
  .row,.tiles{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
@@ -36,6 +37,7 @@ export class Plans implements OnInit {
  readonly note=signal('');
  readonly verifiedId=signal<string|null>(null);
  title=''; price:number|null=null; months=0; chosen=new Set<string>();
+ readonly showPayments=signal(false);
  readonly sandbox=signal(false);
  readonly checking=signal('');
  ngOnInit(){

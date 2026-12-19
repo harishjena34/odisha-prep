@@ -1,0 +1,51 @@
+<div class="header">
+ <div><strong class="tag">CASHFREE · SANDBOX</strong>
+ <p>Test payments only. No money collected. All times in IST.</p></div>
+ <button type="button" [disabled]="busy()" (click)="load()">Refresh</button>
+</div>
+<form (ngSubmit)="load()">
+ <label class="search">Search<input [(ngModel)]="term" name="term" maxlength="120" [placeholder]="admin()?'Student, plan, order or payment ID':'Plan, order or payment ID'"></label>
+ <label>Show<select name="state" [(ngModel)]="state">
+  <option value="all">All orders</option><option value="paid">Paid</option><option value="open">Open</option>
+  <option value="closed">Closed</option><option value="failed">With failed attempts</option>
+ </select></label>
+ <label>Created from<input name="from" type="date" [(ngModel)]="from"></label>
+ <label>Through<input name="to" type="date" [(ngModel)]="to"></label>
+ <button [disabled]="busy()">Apply</button><button type="button" class="light" [disabled]="busy()" (click)="reset()">Reset</button>
+</form>
+<p class="notice" role="status">{{busy()?'Updating…':note()}}</p>
+@if(data();as r){
+ <div class="metrics">
+  <div class="gross">Paid test value<b>₹{{r.gross|number}}</b></div>
+  <div>Paid<b>{{r.paid}}</b></div><div>Open<b>{{r.open}}</b></div><div>Closed<b>{{r.closed}}</b></div>
+  <div>Failed attempts<b>{{r.failed}}</b></div>
+ </div>
+ <p>{{r.total}} matching orders · Totals use order creation dates. Paid orders count once, even after retries.
+ Open orders have no confirmed result. Failed attempts include synced records only.</p>
+ @if(r.unchecked){<p class="notice">{{r.unchecked}} orders without attempt details. @if(admin()){Open an order and select Sync attempts.}</p>}
+ @for(o of r.items;track o.id){
+  <article>
+   <div class="header"><div><b>{{o.title}}</b><p>{{o.months?o.months+' month pass':'Test series'}} · {{o.created|date:'dd MMM yyyy, h:mm a':'+0530'}}</p></div>
+    <div><strong>₹{{o.amount|number}}</strong> <span [class.ok]="o.state==='paid'">{{o.state}}</span></div>
+   </div>
+   @if(admin()){<p><b>{{o.name||'Student'}}</b> · {{o.student}}</p>}
+   <small>Order ID · {{o.ref}}</small>
+   @if(o.verified){<small>Verified · {{o.verified|date:'dd MMM yyyy, h:mm a':'+0530'}}</small>}
+   <details><summary>Payment attempts ({{o.attempts.length}}) @if(o.failures){ · {{o.failures}} failed}</summary>
+    @if(o.attempts_checked){<small>Last sync · {{o.attempts_checked|date:'dd MMM yyyy, h:mm a':'+0530'}}</small>}
+    @for(a of o.attempts;track a.id){
+     <div class="attempt"><b>{{a.status}}</b> · {{a.time|date:'dd MMM yyyy, h:mm a':'+0530'}}<small>Payment ID · {{a.id}}</small></div>
+    } @empty {<p>{{o.attempts_checked?'No attempts returned.':'Attempt details not synced yet.'}}</p>}
+    @if(admin()){<button type="button" class="light" [disabled]="busy()" (click)="load(page(),false,o.id)">Sync attempts</button>
+     <small>Sync updates this list only. To verify an open order, use Check payment from the purchasing account.</small>}
+   </details>
+  </article>
+ } @empty {<p>No test orders found. Manual approvals appear in Plans & access.</p>}
+ @if(r.total>10){
+  <div class="header">
+   <button [disabled]="busy()||page()===0" (click)="load(page()-1,false)">Previous</button>
+   Page {{page()+1}}
+   <button [disabled]="busy()||(page()+1)*10>=r.total" (click)="load(page()+1,false)">Next</button>
+  </div>
+ }
+}

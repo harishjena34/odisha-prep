@@ -12,6 +12,10 @@
   </section>
   @if(client;as portal){
     <section class="chart">
+      <div class="bar"><h2>Transactions</h2><button class="outline" [attr.aria-expanded]="showPayments()" (click)="showPayments.set(!showPayments())">{{showPayments()?'Close':'View transactions'}}</button></div>
+      @if(showPayments()){@defer(on immediate){<payment-history [admin]="true" [db]="portal" />} @loading {<p>Loading transactions…</p>} @error {<p>Refresh to retry.</p>}}
+    </section>
+    <section class="chart">
       <div class="bar"><h2>Test series & passes</h2><button class="outline" (click)="showPlans.set(!showPlans())">{{showPlans()?"Close":"Manage plans"}}</button></div>
       @if(showPlans()){@defer(on immediate){<exam-plans [admin]="true" [db]="portal" />}}
     </section>
