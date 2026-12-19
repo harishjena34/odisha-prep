@@ -111,7 +111,7 @@
  </section>
 }
 </main>
-<footer><div class="shell spread"><a class="brand" href="#home"><img src="prep.svg" width="32" height="32" alt="">Odisha<span>Prep</span></a><a href="#tests">Mock tests</a><a href="#plans">Plans &amp; passes</a><button (click)="account.openLogin()">{{account.user()?'My dashboard':'Student login'}}</button></div></footer>
+<site-footer [signedIn]="!!account.user()" (category)="footerCategory($event)" (dashboard)="account.openSection($event)" />
 @if (practice(); as paper) {
   @if(account.user() && account.client) {
     @defer (on immediate) {

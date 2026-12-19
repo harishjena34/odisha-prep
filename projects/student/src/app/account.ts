@@ -16,6 +16,11 @@ export class Account {
   client?: SupabaseClient;
   protected readonly section = signal<'profile'|'history'|'stats'>('profile');
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>("panel");
+  openSection(section:'profile'|'history'|'stats'){
+    this.section.set(section);
+    this.openLogin();
+    this.panel().nativeElement.scrollTop=0;
+  }
   openLogin() { this.changeMode(false); this.panel().nativeElement.showModal(); }
   readonly user = signal<User | null>(null);
   protected readonly busy = signal(false);

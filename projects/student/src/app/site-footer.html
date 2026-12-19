@@ -1,0 +1,73 @@
+<footer>
+ <div class="wrap">
+  <div class="links">
+   <div class="identity">
+    <a href="#home" class="word"><img src="prep.svg" alt="" width="42" height="42">Odisha<span>Prep</span></a>
+    <p>Timed mock tests, answer explanations and progress tracking for Odisha teaching and government exams.</p>
+    <button class="about" (click)="show(0,info)">About Odisha Prep <span aria-hidden="true">↗</span></button>
+   </div>
+   <div>
+    <h2>Explore exams</h2>
+    <button (click)="category.emit('All')">All exams</button>
+    <button (click)="category.emit('Teaching')">Teaching exams</button>
+    <button (click)="category.emit('Government')">Government exams</button>
+    <a href="#tests">Mock tests</a>
+   </div>
+   <div>
+    <h2>Student corner</h2>
+    <button (click)="dashboard.emit('profile')">{{signedIn()?'My dashboard':'Student login'}}</button>
+    @if(signedIn()){
+     <button (click)="dashboard.emit('history')">My attempts</button>
+     <button (click)="dashboard.emit('stats')">Performance</button>
+    } @else {
+     <a href="#tests">Find a practice test</a>
+    }
+    <a href="#plans">Plans &amp; passes</a>
+   </div>
+   <div class="support">
+    <h2>Help &amp; support</h2>
+    <button (click)="show(1,info)">FAQs</button>
+    <button (click)="show(2,info)">Payments &amp; access</button>
+    <button (click)="show(3,info)">Account privacy</button>
+   </div>
+  </div>
+  <div class="base">
+   <span>© {{year}} Odisha Prep</span>
+   <span>Independent practice platform. No government affiliation.</span>
+   <button (click)="top()">Back to top <span aria-hidden="true">↑</span></button>
+  </div>
+ </div>
+</footer>
+<dialog #info aria-labelledby="help-heading" (click)="$event.target===info && info.close()">
+ <div class="inside">
+  <button class="close" aria-label="Close help" (click)="info.close()">×</button>
+  <small>ODISHA PREP</small>
+  <h2 id="help-heading">{{topics[topic()]}}</h2>
+  @switch(topic()){
+   @case(0){
+    <p>Odisha Prep helps you prepare for teaching and government recruitment exams in Odisha. Choose a paper, practise with a timer and review your saved answers.</p>
+    <h3>What your scores mean</h3>
+    <p>Your rank compares practice results on the same version of a mock test. Check the recruiting authority’s official notice for eligibility, dates and final results.</p>
+    <a href="#exams" (click)="info.close();category.emit('All')">Explore exams →</a>
+   }
+   @case(1){
+    <details open><summary>How do I start a free test?</summary><p>Open Mock tests and select Free. Sign in, complete your profile and choose Open test. The timer starts when you press Start test.</p></details>
+    <details><summary>Can I leave a test and return?</summary><p>Wait for your answers to sync and use Save &amp; exit. The timer keeps running. Return through My dashboard → My attempts → Resume test before time runs out.</p></details>
+    <details><summary>Where are my scores and solutions?</summary><p>Open My dashboard → My attempts and choose Review answers on a completed test. Open Performance to compare subjects or view a score trend.</p></details>
+    <details><summary>Why is my rank missing?</summary><p>At least two active students must finish the same test version. Each student’s best score counts once.</p></details>
+   }
+   @case(2){
+    <h3>Series or pass?</h3><p>A series covers the listed tests without expiry. A pass covers all paid tests until the expiry shown under Plans &amp; access.</p>
+    <h3>Waiting for access?</h3><p>Open Plans &amp; passes and choose Refresh. A pending access request needs approval. Requesting access does not charge you.</p>
+    <h3>Payment status</h3><p>Payment history shows test orders. Cashfree checkout is currently for authorised sandbox testers only. Use test details only. If interrupted, choose Check payment before retrying.</p>
+    <a href="#plans" (click)="info.close()">Go to plans &amp; passes →</a>
+   }
+   @case(3){
+    <h3>Profile and reminders</h3><p>In My dashboard → My profile, choose Edit profile &amp; preferences to update your phone number, target exam, language or WhatsApp preference. Save your changes.</p>
+    <h3>Who can see my results?</h3><p>Other students see their own results and a comparison rank. Authorised admins can review student profiles, test results and payment records.</p>
+    <h3>On a shared device</h3><p>Use Sign out on this device in My dashboard before you leave. Never share passwords or verification codes.</p>
+    <button class="go" (click)="info.close();dashboard.emit('profile')">{{signedIn()?'Open my profile':'Student login'}} →</button>
+   }
+  }
+ </div>
+</dialog>

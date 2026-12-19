@@ -1,3 +1,4 @@
+import {SiteFooter} from './site-footer';
 import { Plans } from './plans';
 import { Practice, type TestInfo } from './practice';
 import { Account } from './account';
@@ -7,7 +8,7 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account, Practice, Plans],
+  imports: [Account, Practice, Plans, SiteFooter],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
@@ -49,6 +50,12 @@ export class App {
       (!q || [exam.name, exam.subtitle, ...exam.subjects].join(' ').toLowerCase().includes(q))
     );
   });
+  protected footerCategory(category: Category | 'All'){
+    this.query.set('');
+    this.chooseCategory(category);
+    if(window.location.hash==='#exams')this.navigate();
+    else window.location.hash='exams';
+  }
   protected chooseCategory(category: Category | 'All'): void {
     this.category.set(category);
 
