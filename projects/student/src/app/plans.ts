@@ -36,7 +36,49 @@ export class Plans implements OnInit {
  readonly note=signal('');
  readonly verifiedId=signal<string|null>(null);
  title=''; price:number|null=null; months=0; chosen=new Set<string>();
- ngOnInit(){void this.act()}
+ readonly sandbox=signal(false);
+ readonly checking=signal('');
+ ngOnInit(){
+   void this.act();
+   if(!this.admin())void this.checkTester();
+ }
+ private async checkTester(){
+   try{const {data}=await this.db().rpc('exam_can_manage');this.sandbox.set(data===true)}
+   catch{this.sandbox.set(false)}
+ }
+ async pay(p:Plan,action:'start'|'check'){
+   if(this.busy() || !this.sandbox())return;
+   this.busy.set(true);this.checking.set(p.id);this.note.set('Contacting sandbox…');
+   const call=async (op:string)=>{
+     const {data,error}=await this.db().functions.invoke('cashfree-test',{body:{plan:p.id,action:op}});
+     if(error || !data)throw Error();
+     return data;
+   };
+   let activated=false;
+   try{
+     let result=await call(action);
+     if(result.state==='checkout'){
+       this.note.set('Test mode · Use simulated payment details only.');
+       const {checkout}=await import('./cashfree-test');
+       await checkout(result.session);
+       this.note.set('Verifying with Cashfree…');
+       result=await call('check');
+       for(let n=0;result.state==='pending' && n<2;n++){
+         await new Promise(resolve=>setTimeout(resolve,1800));
+         result=await call('check');
+       }
+     }
+     activated=result.state==='paid';
+     this.note.set(result.error || (result.state==='missing'?'No open order. Refresh plans or start Test checkout.':
+       result.state==='closed'?'Order expired or closed. Start Test checkout again.':
+       'Payment unconfirmed. Check payment again or reopen Test checkout.'));
+   }catch{this.note.set('Check login, function deployment and checkout availability. Use Check payment after a payment.')}
+   finally{this.busy.set(false)}
+   if(activated){
+     await this.act();
+     this.note.set('Sandbox payment verified for '+p.title+'. No real money taken. '+this.note());
+   }
+ }
  status(p:Plan){
    return this.store()?.requests.find(r=>(r.plan===p.id || (p.months && r.months)) && ['pending','active'].includes(r.state))?.state;
  }

@@ -27,6 +27,8 @@
     <button [disabled]="busy() || editor.invalid || (!months && !chosen.size)">Save draft</button>
    </form>
   </details>
+ } @else if(sandbox()){
+  <p>Cashfree sandbox · Admin testing only. Simulated payments grant real access to this test account. No money is taken. After an interruption, use Check payment.</p>
  } @else {
   <p>Request access for manual approval. No online charge or auto-renewal. Passes start on approval. Refresh to check your status.</p>
  }
@@ -39,6 +41,11 @@
    @if(admin()){
     <button [disabled]="busy()" (click)="act(p.visible?'hide':'show',p.id)">{{p.visible?'Hide plan':'Publish'}}</button>
    } @else if(status(p);as state){<strong>{{p.months?'Pass':'Series'}} · {{state}}</strong>}
+   @else if(sandbox()){
+    <div class="row"><button [disabled]="busy()" (click)="pay(p,'start')">Test checkout · ₹{{p.rupees}}</button>
+    <button class="alt" [disabled]="busy()" (click)="pay(p,'check')">Check payment</button></div>
+    @if(checking()===p.id){<small>{{note()}}</small>}
+   }
    @else {<button [disabled]="busy()" (click)="act('request',p.id,'Request '+p.title+' for ₹'+p.rupees+'? No money will be taken here.')">Request access</button>}
   </article>
  } @empty {<p>No plans listed yet.</p>}

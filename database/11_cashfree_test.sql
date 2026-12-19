@@ -1,0 +1,70 @@
+-- Step 12. Sandbox only. Install once after Step 11.
+begin;
+create table exam_private.cf_test_orders (
+ id uuid primary key default gen_random_uuid(),
+ student uuid not null references auth.users on delete cascade,
+ plan uuid not null references exam_private.plans,
+ amount int not null check(amount>0),
+ state text not null default 'open' check(state in ('open','paid','closed')),
+ created timestamptz not null default now(),
+ verified timestamptz, grant_id uuid unique references exam_private.plan_requests on delete cascade
+);
+create unique index one_cf_test_order on exam_private.cf_test_orders(student,plan) where state='open';
+alter table exam_private.cf_test_orders enable row level security;
+revoke all on exam_private.cf_test_orders from public,anon,authenticated;
+
+-- Never callable by a browser. Edge Function derives p_student from the verified session.
+create function public.cf_test_order(p_student uuid,p_plan uuid,p_step text,p_order uuid default null)
+returns jsonb language plpgsql security definer set search_path='' set timezone='Asia/Kolkata' as $$
+declare
+ item exam_private.plans%rowtype;
+ ord exam_private.cf_test_orders%rowtype;
+ grant_key uuid;
+ stamp timestamptz;
+begin
+ if not exists(select from exam_private.admin_users where user_id=p_student)
+ then raise exception 'Test checkout is limited to approved administrators.'; end if;
+ select * into item from exam_private.plans where id=p_plan for share;
+ if not found then raise exception 'Unknown plan.'; end if;
+ perform 1 from public.student_profiles where id=p_student and account_status='active' for update;
+ if not found then raise exception 'Save an active student profile first.'; end if;
+ if p_step in ('start','check') then
+  select * into ord from exam_private.cf_test_orders where student=p_student and plan=p_plan and state='open' for update;
+  if p_step='check' and not found then
+   return jsonb_build_object('state','missing');
+  end if;
+ elsif p_step in ('paid','close') then
+  select * into ord from exam_private.cf_test_orders where id=p_order and student=p_student and plan=p_plan for update;
+  if not found then raise exception 'Unknown order.'; end if;
+  if ord.state<>'open' then return jsonb_build_object('state',ord.state); end if;
+  if p_step='close' then
+   update exam_private.cf_test_orders set state='closed' where id=ord.id;
+   return jsonb_build_object('state','closed');
+  end if;
+ else raise exception 'Invalid action.'; end if;
+ if exists(select from exam_private.plan_requests r join exam_private.plans p on p.id=r.plan
+  where r.student=p_student and (p.id=p_plan or (item.months>0 and p.months>0))
+   and (r.state='pending' or (r.state='active' and (r.expires is null or r.expires>clock_timestamp()))))
+ then raise exception 'Already active or pending. Refresh your plans.'; end if;
+ if p_step='start' then
+  if not item.visible or (item.months=0 and cardinality(item.tests)<>(select count(*) from public.mock_tests t join public.exam_catalogue e on e.id=t.exam_id
+    where t.id=any(item.tests) and t.requires_access and t.published and e.published))
+    or (item.months>0 and not exists(select from public.mock_tests t join public.exam_catalogue e on e.id=t.exam_id where t.requires_access and t.published and e.published))
+  then raise exception 'Plan unavailable.'; end if;
+  if ord.id is null then
+   insert into exam_private.cf_test_orders(student,plan,amount) values(p_student,p_plan,item.rupees) returning * into ord;
+   return jsonb_build_object('state','new','id',ord.id,'amount',ord.amount);
+  end if;
+ elsif p_step='paid' then
+  stamp:=clock_timestamp();
+  insert into exam_private.plan_requests(student,plan,state,reviewed,expires)
+  values(p_student,p_plan,'active',stamp,case when item.months>0 then stamp+make_interval(months=>item.months) end)
+  returning id into grant_key;
+  update exam_private.cf_test_orders set state='paid',verified=stamp,grant_id=grant_key where id=ord.id;
+  return jsonb_build_object('state','paid');
+ end if;
+ return jsonb_build_object('state','open','id',ord.id,'amount',ord.amount);
+end $$;
+revoke all on function public.cf_test_order(uuid,uuid,text,uuid) from public,anon,authenticated;
+grant execute on function public.cf_test_order(uuid,uuid,text,uuid) to service_role;
+commit;
