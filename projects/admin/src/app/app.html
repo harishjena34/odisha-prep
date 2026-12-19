@@ -1,10 +1,31 @@
-<main class="shell">
-  <div class="brand">odishaprep. <span>ADMIN</span></div>
-  <section>
-    <p class="tag">DEVELOPMENT FOUNDATION</p>
-    <h1>Admin portal</h1>
-    <p>The separate Angular admin application is ready for development. No admin authentication, data access, payments or management controls are enabled yet.</p>
-    <h2>Planned modules</h2>
-    <ul><li>Secure administrator sign-in</li><li>Exams and subjects</li><li>Question bank and spreadsheet import</li><li>Mock test publishing</li><li>Students, results and purchase records</li></ul>
+<header><div class="wrap bar"><strong>odishaprep<span>.</span></strong><small>Admin portal</small>
+@if (stats()) {<button class="outline" [disabled]="busy()" (click)="logout()">Sign out</button>}</div></header>
+<main class="wrap">
+@if (stats(); as s) {
+  <div class="bar heading"><div><h1>Student overview</h1><p>Saved profiles · Updated at {{refreshed()}}</p></div>
+  <button [disabled]="busy()" (click)="access()">{{busy()?'Refreshing…':'Refresh'}}</button></div>
+  <section class="metrics" aria-label="Student profile totals">
+    <article class="primary">Total profiles<b>{{s.profiles}}</b></article>
+    <article>Active<b>{{s.active}}</b></article>
+    <article>Suspended<b>{{s.suspended}}</b></article>
+    <article>WhatsApp opt-ins<b>{{s.opted_in}}</b></article>
   </section>
+  <section class="chart"><h2>Target exams</h2>
+  @for(item of s.exams; track item.exam){
+    <div class="row"><span>{{item.exam}}</span><progress [max]="s.profiles || 1" [value]="item.total" [attr.aria-label]="item.exam"></progress><strong>{{item.total}}</strong></div>
+  } @empty {<p>No student profiles saved yet.</p>}
+  </section>
+} @else {
+  <section class="login">
+    <h1>Admin sign in</h1>
+    <p>Use an account approved for Odisha Prep administration.</p>
+    @if (!configured()){<p role="alert">Check the student app’s Supabase project URL and publishable key.</p>}
+    <form #credentials (submit)="access($event, credentials)">
+      <label>Email address<input type="email" name="email" autocomplete="username" required></label>
+      <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+      @if (message()) {<p role="alert">{{message()}}</p>}
+      <button type="submit" [disabled]="busy() || !configured()">{{busy()?'Checking access…':'Sign in'}}</button>
+    </form>
+  </section>
+}
 </main>
