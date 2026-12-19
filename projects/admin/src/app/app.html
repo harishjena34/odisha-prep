@@ -1,39 +1,107 @@
-<header><div class="wrap bar"><strong>odishaprep<span>.</span></strong><small>Admin portal</small>
-@if (stats()) {<button class="outline" [disabled]="busy()" (click)="logout()">Sign out</button>}</div></header>
-<main class="wrap">
-@if (stats(); as s) {
-  <div class="bar heading"><div><h1>Student overview</h1><p>Saved profiles · Updated at {{refreshed()}}</p></div>
-  <button [disabled]="busy()" (click)="access()">{{busy()?'Refreshing…':'Refresh'}}</button></div>
-  <section class="metrics" aria-label="Student profile totals">
-    <article class="primary">Total profiles<b>{{s.profiles}}</b></article>
-    <article>Active<b>{{s.active}}</b></article>
-    <article>Suspended<b>{{s.suspended}}</b></article>
-    <article>WhatsApp opt-ins<b>{{s.opted_in}}</b></article>
-  </section>
-  @if(client;as portal){
-    <section class="chart">
-      <div class="bar"><h2>Transactions</h2><button class="outline" [attr.aria-expanded]="showPayments()" (click)="showPayments.set(!showPayments())">{{showPayments()?'Close':'View transactions'}}</button></div>
-      @if(showPayments()){@defer(on immediate){<payment-history [admin]="true" [db]="portal" />} @loading {<p>Loading transactions…</p>} @error {<p>Refresh to retry.</p>}}
-    </section>
-    <section class="chart">
-      <div class="bar"><h2>Test series & passes</h2><button class="outline" (click)="showPlans.set(!showPlans())">{{showPlans()?"Close":"Manage plans"}}</button></div>
-      @if(showPlans()){@defer(on immediate){<exam-plans [admin]="true" [db]="portal" />}}
-    </section>
-    <section class="chart">
-      <div class="bar"><h2>Students & results</h2><button class="outline" [attr.aria-expanded]="showStudents()" (click)="showStudents.set(!showStudents())">{{showStudents()?"Close":"Manage students"}}</button></div>
-      @if(showStudents()){
-        @defer(on immediate){ <student-manager [db]="portal" (changed)="access()" (denied)="logout()" /> }
-        @loading {<p>Loading student management…</p>} @error {<p role="alert">Reload the page and try again.</p>}
+@if(stats();as s){
+ <div class="layout">
+  @if(menu()){<button class="shade" aria-label="Dismiss menu" (click)="hideMenu()"></button>}
+  <aside [class.open]="menu()" id="sidebar">
+   <div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span><button class="mobile" aria-label="Close navigation" (click)="hideMenu()">×</button></div>
+   <nav aria-label="Administration">
+    @for(item of entries;track item.label){
+     @if(item.group){<small>{{item.group}}</small>}
+     <button [class.current]="page()===item.label" [attr.aria-current]="page()===item.label?'page':null" (click)="go(item.label)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon"/></svg>{{item.label}}
+     </button>
+    }
+   </nav>
+   <div class="foot"><span>Administrator</span>
+    <button [disabled]="busy()" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m0-8h11m-4-4 4 4-4 4"/></svg>Sign out</button>
+   </div>
+  </aside>
+  <main class="page">
+   <header>
+    <button class="mobile" aria-controls="sidebar" [attr.aria-expanded]="menu()" aria-label="Open navigation" (click)="menu.set(true)"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+    <span>Admin portal</span><span class="badge">Cashfree · Sandbox</span>
+   </header>
+   <div class="wrap">
+    <div class="heading">
+     <div><h1 tabindex="-1" id="page-title">{{page()}}</h1>
+      @switch(page()){
+       @case('Overview'){<p>Student activity and content · Updated {{refreshed()}}</p>}
+       @case('Students & results'){<p>Find a student, check a result or manage account access.</p>}
+       @case('Exams'){<p>Manage exam categories, subjects and publication.</p>}
+       @case('Mock tests'){<p>Choose an exam to build, preview or publish a paper.</p>}
+       @case('Question bank'){<p>Choose an exam to edit questions or import a CSV.</p>}
+       @case('Plans & passes'){<p>Set free tests, publish plans and review requests.</p>}
+       @case('Transactions'){<p>Review sandbox orders and payment attempts.</p>}
       }
-    </section>
-  }
-  @if (client; as db) { @defer (on immediate) { <exam-manager [db]="db" /> } }
-  <section class="chart"><h2>Target exams</h2>
-  @for(item of s.exams; track item.exam){
-    <div class="row"><span>{{item.exam}}</span><progress [max]="s.profiles || 1" [value]="item.total" [attr.aria-label]="item.exam"></progress><strong>{{item.total}}</strong></div>
-  } @empty {<p>No student profiles saved yet.</p>}
-  </section>
-} @else {
+     </div>
+     @if(page()==='Overview'){
+      <button class="refresh" [disabled]="busy()" (click)="access()">
+       <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg>{{busy()?'Refreshing…':'Refresh'}}
+      </button>
+     }
+    </div>
+    @if(client;as db){
+     @switch(page()){
+      @case('Overview'){
+       <section class="metrics" aria-label="Student profile totals">
+        @for(metric of [{name:'Total profiles',value:s.profiles},{name:'Active',value:s.active},{name:'Suspended',value:s.suspended},{name:'WhatsApp opt-ins',value:s.opted_in}];track metric.name){
+         <article><span>{{metric.name}}</span><b>{{metric.value}}</b></article>
+        }
+       </section>
+       <div class="panels">
+        <section class="box">
+         <div class="row"><h2>Target exams</h2><button (click)="go('Students & results')">Students →</button></div>
+         <p>Number of profiles per exam</p>
+         <div class="bars">
+          @for(item of s.exams;track item.exam){
+           <div><div class="row"><span>{{item.exam}}</span><b>{{item.total}}</b></div>
+           <progress [max]="s.profiles || 1" [value]="item.total" [attr.aria-label]="item.exam"></progress></div>
+          } @empty {<p>No saved exam preferences yet.</p>}
+         </div>
+        </section>
+        <section class="box">
+         <h2>Content library</h2><p>Includes drafts. Archived questions excluded.</p>
+         @for(label of resources;track label;let i=$index){
+          <button class="resource" (click)="go(label)">
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="entries[i+2].icon"/></svg>
+           {{label}}<b>{{library()[i]??'—'}}</b><span>↗</span>
+          </button>
+         }
+         @if(library().includes(null)){<p>— Count unavailable. Use Refresh to retry.</p>}
+        </section>
+       </div>
+       <section class="strip">
+        <div><h2>Plans &amp; payments</h2><p>Test mode · No real money collected</p></div>
+        <button (click)="go('Plans & passes')">Manage plans</button>
+        <button (click)="go('Transactions')">View transactions →</button>
+       </section>
+      }
+      @case('Students & results'){
+       <section class="box">@defer(on immediate){<student-manager [db]="db" (changed)="access()" (denied)="logout()" />} @loading{Loading students…} @error{Refresh to reload students.}</section>
+      }
+      @case('Plans & passes'){
+       @defer(on immediate){<exam-plans [db]="db" [admin]="true" />} @loading{Loading plans…} @error{Refresh to reload plans.}
+      }
+      @case('Transactions'){
+       <section class="box">@defer(on immediate){<payment-history [db]="db" [admin]="true" />} @loading{Loading transactions…} @error{Refresh to reload transactions.}</section>
+      }
+      @default {
+       @for(view of [page()];track view){
+        @defer(on immediate){<exam-manager [db]="db" [view]="view==='Question bank'||view==='Mock tests'?view:'Exams'" />} @loading{Loading exams…} @error{Refresh to reload exams.}
+       }
+      }
+     }
+    }
+   </div>
+  </main>
+ </div>
+}@else{
+ <main class="signin">
+  <div class="picture"><div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span></div>
+   <small>ADMIN PORTAL</small><h2>Manage your<br>exam programme.</h2>
+   <img src="odisha.svg" alt="" class="art">
+  </div>
+  <div class="formwrap">
+   <div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span></div>
   <section class="login">
     <h1>Admin sign in</h1>
     <p>Use an account approved for Odisha Prep administration.</p>
@@ -45,5 +113,4 @@
       <button type="submit" [disabled]="busy() || !configured()">{{busy()?'Checking access…':'Sign in'}}</button>
     </form>
   </section>
-}
-</main>
+  </div></main>}

@@ -1,8 +1,8 @@
 @if(tests();as exam){ <mock-builder [db]="db()" [exam]="exam" (back)="tests.set(null)" /> } @else {
 @if(bank(); as chosen){ <question-bank [db]="db()" [exam]="chosen" (back)="bank.set(null)" /> } @else {
 <section>
-  <div class="line"><h2>Exam management</h2>
-    @if(!editing()){<button [disabled]="loading()" (click)="edit()">+ Add exam</button>}
+  <div class="line"><h2>{{view()==='Exams'?'Exam catalogue':'Choose an exam'}}</h2>
+    @if(!editing() && view()==='Exams'){<button [disabled]="loading()" (click)="edit()">+ Add exam</button>}
   </div>
   @if(editing()){
     <form (ngSubmit)="save()" ngNativeValidate>
@@ -20,13 +20,18 @@
   @if(error()){<p role="alert">{{error()}}</p>}
   @if(notice()){<p role="status">{{notice()}}</p>}
   @if(!editing()){
-    @for (row of rows();track row.id) {
+    <div class="line"><input class="find" type="search" aria-label="Search exams" placeholder="Search exam, category or subject" [value]="term()" (input)="term.set($any($event.target).value)"><small>{{visible().length}} of {{rows().length}} exams</small></div>
+    @for (row of visible();track row.id) {
       <div class="line exam">
         <div><strong>{{row.name}}</strong> <span [class.live]="row.published">{{row.published?'Published':'Draft'}}</span><p>{{row.category}} · {{row.subtitle}}</p></div>
+        @if(view()==='Exams'){
         <div class="actions"><button class="muted" [disabled]="loading()" (click)="bank.set(row)">Question bank</button><button class="muted" [disabled]="loading()" (click)="tests.set(row)">Mock tests</button><button class="muted" [disabled]="loading()" (click)="edit(row)">Edit</button>
         <button [disabled]="loading()" (click)="save(row)">{{row.published?'Unpublish':'Publish'}}</button></div>
+        } @else {
+          <button [disabled]="loading()" (click)="view()==='Question bank'?bank.set(row):tests.set(row)">Open {{view()==='Question bank'?'questions':'tests'}} →</button>
+        }
       </div>
-    } @empty { @if(!loading()&&!error()){<p>No exams yet. Add your first exam to get started.</p>} }
+    } @empty { @if(!loading()&&!error()){<p>{{rows().length?'No matching exams.':'Add your first exam in Exams.'}}</p>} }
     <button class="muted" [disabled]="loading()" (click)="notice.set('');load()">{{loading()?'Loading…':'Refresh exams'}}</button>
   }
 </section>

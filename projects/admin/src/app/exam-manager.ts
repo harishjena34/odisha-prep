@@ -1,6 +1,6 @@
 import { MockBuilder } from './mock-builder';
 import { QuestionBank } from './question-bank';
-import {Component, input, signal, OnInit} from '@angular/core';
+import {Component, input, signal, OnInit, computed} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
@@ -13,6 +13,12 @@ interface Exam {
 })
 export class ExamManager implements OnInit {
   readonly db=input.required<SupabaseClient>();
+  readonly view=input<'Exams'|'Question bank'|'Mock tests'>('Exams');
+  protected readonly term=signal('');
+  protected readonly visible=computed(()=>{
+    const q=this.term().trim().toLowerCase();
+    return this.rows().filter(e=>[e.name,e.category,...e.subjects].join(' ').toLowerCase().includes(q));
+  });
   protected tests=signal<Exam|null>(null);
   protected bank=signal<Exam|null>(null);
   protected rows=signal<Exam[]>([]);

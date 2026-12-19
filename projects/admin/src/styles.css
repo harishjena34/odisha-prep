@@ -1,1 +1,24 @@
-:root{font-family:Inter,system-ui,sans-serif;color:#173b34;background:#ecf4ef;line-height:1.6}*{box-sizing:border-box}body{margin:0}
+@font-face{font-family:DM;src:url('/type/dm-sans400Regular.woff');font-display:swap}
+@font-face{font-family:DM;src:url('/type/dm-sans700Bold.woff');font-weight:600 900;font-display:swap}
+@font-face{font-family:Fraunces;src:url('/type/fraunces400Regular.woff');font-display:swap}
+:root{font-family:DM,system-ui,sans-serif;color:#173b34;background:#f4f6f2;line-height:1.5;font-synthesis:none}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+button,input,select,textarea{font:inherit;max-width:100%;min-width:0}
+button{cursor:pointer}
+button:disabled{cursor:wait;opacity:.6}
+button:hover:not(:disabled){filter:brightness(.95)}
+:focus-visible{outline:3px solid #d18a25;outline-offset:3px}
+svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.page{min-width:0;overflow-wrap:anywhere}
+.page :is(exam-manager,question-bank,mock-builder)>section,.page exam-plans{margin:0;border-radius:16px;border-color:#dce5df;padding:clamp(16px,2vw,28px)}
+.page :is(student-manager,payment-history) article{padding:18px;border:1px solid #dfe8e2;margin-top:14px;border-radius:13px}
+.page :is(student-manager,payment-history) article p{margin:6px 0}
+.page :is(exam-manager,student-manager,question-bank,mock-builder,exam-plans) button{min-height:40px}
+.page exam-plans .tiles article{background:#fff8e9;border-color:#e9dfc9}
+.page payment-history{margin:0}
+.page :is(input,textarea,select){color:#173b34}
+.page input[type=checkbox]{accent-color:#116e5c}
+.page fieldset{min-inline-size:0}
+.page :is(.line,.actions)>*{min-width:0}
+@media(max-width:600px){.page :is(exam-manager,student-manager,question-bank,mock-builder,exam-plans) button{font-size:13px;padding:10px}.page :is(student-manager,payment-history) article{padding:12px}}

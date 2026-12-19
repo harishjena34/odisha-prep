@@ -9,3 +9,8 @@ span{font-size:12px;border-radius:6px;padding:4px 8px;background:#fff1d4;color:#
 fieldset{display:grid;gap:12px;grid-template-columns:1fr 1fr;padding:0;border:none;min-width:0}legend{font-weight:700;margin-bottom:12px}
 .wide{grid-column:1/-1}label{font-size:14px;font-weight:550;min-width:0}input,select{display:block;width:100%;background:white;font-weight:400;font-size:16px;border:1px solid #b5ccc1;margin-top:6px}
 @media(max-width:600px){fieldset{grid-template-columns:1fr}}
+input.find{max-width:100%;width:min(380px,100%);margin:0}
+.exam strong{font-size:17px;margin-right:7px}
+.exam p{margin-bottom:0}
+.exam{padding:20px 0 4px;gap:16px}
+small{color:#49675d}
