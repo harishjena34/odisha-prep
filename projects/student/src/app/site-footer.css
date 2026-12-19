@@ -12,6 +12,7 @@ footer h2{color:#ffdda5;font-size:15px;margin:7px 0 12px}
 footer button:hover,footer a:hover{color:white;text-decoration:underline;text-underline-offset:5px}
 .about,.base button{color:#fff8e6;font-weight:700}
 .about span,.base button span{color:#ffcf80;margin-left:6px}
+.policies{border-top:1px solid #ffffff30;display:flex;flex-wrap:wrap;gap:0 26px;padding:10px 0;color:#fff8e6;font-weight:600}
 .base{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;align-items:center;padding:18px 0 24px;border-top:1px solid #ffffff30;color:#bfd4ca;font-size:13px}
 dialog{width:min(540px,94vw);padding:0;background:#fffefa;color:#15463c;border:0;border-radius:20px;max-height:86dvh;overscroll-behavior:contain;box-shadow:0 18px 60px #071d1840}
 dialog::backdrop{background:#072922ac}

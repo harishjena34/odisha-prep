@@ -1,3 +1,4 @@
+import {pages} from './support';
 import {Component,input,output,signal} from '@angular/core';
 import type {Category} from './catalogue';
 
@@ -5,6 +6,7 @@ import type {Category} from './catalogue';
  selector:'site-footer',templateUrl:'./site-footer.html',styleUrl:'./site-footer.css'
 })
 export class SiteFooter {
+ readonly pages=pages;
  readonly signedIn=input(false);
  readonly dashboard=output<'profile'|'history'|'stats'>();
  readonly category=output<Category|'All'>();

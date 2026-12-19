@@ -11,7 +11,12 @@
  </div>
 </header>
 <main>
-@if(page()==='home'){
+@if(support(); as currentPage) {
+  @defer (on immediate) {
+    <support-page [page]="currentPage" />
+  } @loading { <p role="status">Opening page…</p> }
+    @error { <p role="alert">Could not open this page. Refresh to try again.</p> }
+} @else if(page()==='home'){
  <section class="hero" id="home">
   <div class="shell hero-inner">
    <div class="intro">
@@ -55,6 +60,7 @@
   @if(page()==='plans'){
    <div class="kicker">Membership</div><h1>Plans &amp; passes</h1>
    <p>A series unlocks selected tests. A pass covers all paid tests for a fixed period.</p>
+   <p class="policies"><a href="#terms">Terms &amp; Conditions</a> · <a href="#refunds">Refund &amp; Cancellation Policy</a></p>
    @if(account.user() && account.client){
     @for(person of [account.user()];track person?.id){
      @defer(on immediate){<exam-plans [db]="account.client" />}
@@ -91,7 +97,7 @@
   }
  </section>
 }
-@if(page()!=='plans'){
+@if(page()!=='plans' && !support()){
  <div class="shell reload">
   @if(catalogue.status()==='loading'){<p role="status">Loading exams…</p>}
   @else if(catalogue.status()==='failed'){<p role="alert">Could not load exams. Check your connection and try again.</p>}

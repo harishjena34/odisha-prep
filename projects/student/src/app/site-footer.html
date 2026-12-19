@@ -31,6 +31,11 @@
     <button (click)="show(3,info)">Account privacy</button>
    </div>
   </div>
+  <nav class="policies" aria-label="UtkalMock policies and contact">
+   @for (item of pages; track item.hash) {
+    <a [href]="item.hash">{{item.title}}</a>
+   }
+  </nav>
   <div class="base">
    <span>© {{year}} UtkalMock</span>
    <span>Independent practice platform. No government affiliation.</span>

@@ -1,3 +1,5 @@
+import {pages} from './support';
+import {SupportPageView} from './support-page';
 import {SiteFooter} from './site-footer';
 import { Plans } from './plans';
 import { Practice, type TestInfo } from './practice';
@@ -8,13 +10,14 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account, Practice, Plans, SiteFooter],
+  imports: [Account, Practice, Plans, SiteFooter, SupportPageView],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './catalogue-and-responsive.css'],
 })
 export class App {
   readonly route = signal(window.location.hash);
-  readonly page = computed(()=>this.route()==='#plans'?'plans':this.route().startsWith('#tests')?'tests':'home');
+  readonly support = computed(() => pages.find(item => item.hash === this.route()));
+  readonly page = computed(()=>this.support()?'support':this.route()==='#plans'?'plans':this.route().startsWith('#tests')?'tests':'home');
   readonly examId = computed(()=>this.page()==='tests'?this.route().split('/')[1]||'':'');
   readonly current = computed(()=>this.catalogue.exams().find(e=>e.id===this.examId()));
   readonly access = signal<'All'|'Free'|'Paid'>('All');

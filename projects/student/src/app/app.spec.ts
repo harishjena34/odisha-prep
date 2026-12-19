@@ -56,3 +56,37 @@ describe('Student navigation',()=>{
     expect(fixture.nativeElement.querySelector('h1').textContent).toContain('Plans & passes');
   });
 });
+
+describe('Public policies and support', () => {
+  it('links all four pages from the footer and keeps the catalogue off support pages', () => {
+    const f = TestBed.createComponent(App);
+    f.detectChanges();
+    const root = f.nativeElement as HTMLElement;
+    for (const hash of ['#privacy','#terms','#refunds','#contact']) {
+      expect(root.querySelector('footer a[href="'+hash+'"]')).toBeTruthy();
+      f.componentInstance.route.set(hash);
+      f.detectChanges();
+      expect(f.componentInstance.page()).toBe('support');
+      expect(root.querySelector('.hero, .catalogue, .subpage')).toBeNull();
+    }
+    f.componentInstance.route.set('#plans');
+    f.detectChanges();
+    expect(root.querySelector('main a[href="#refunds"]')).toBeTruthy();
+  });
+
+  it('renders each policy with email support and explains sandbox payments', async () => {
+    const { SupportPageView } = await import('./support-page');
+    const { pages } = await import('./support');
+    const f = TestBed.createComponent(SupportPageView);
+    const root = f.nativeElement as HTMLElement;
+    for (const page of pages) {
+      f.componentRef.setInput('page',page);
+      f.detectChanges();
+      expect(root.querySelector('h1')?.textContent).toBe(page.title);
+      expect(root.querySelector('a[aria-current=page]')?.getAttribute('href')).toBe(page.hash);
+      expect(root.querySelector('a[href="mailto:general.inquirie@gmail.com"]')).toBeTruthy();
+      expect(root.querySelector('a[href^="tel:"],a[href*="wa.me"]')).toBeNull();
+      if (page.hash==='#refunds') expect(root.textContent).toContain('No money is collected');
+    }
+  });
+});

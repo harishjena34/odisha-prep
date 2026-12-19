@@ -1,0 +1,65 @@
+<div class="layout">
+  <nav aria-label="Policies and support">
+    @for (item of pages; track item.hash) {
+      <a [href]="item.hash" [attr.aria-current]="item.hash === page().hash ? 'page' : null">{{item.title}}</a>
+    }
+  </nav>
+  <article aria-labelledby="policy-heading">
+    <small>UTKALMOCK &nbsp; / &nbsp; STUDENT SUPPORT</small>
+    <h1 id="policy-heading" tabindex="-1">{{page().title}}</h1>
+    @switch (page().hash) {
+      @case ('#privacy') {
+        <p>UtkalMock uses your information to run practice tests, save progress and manage access. An individual operates this independent platform.</p>
+        <h2>Account and profile</h2>
+        <p>We use your name, email and account ID to identify your account. Supabase handles sign-in and stores session information in your browser. Sign out after using a shared device.</p>
+        <p>Your profile requires a mobile number. We store it with your district, target exam, language and reminder preference. WhatsApp reminders are optional and are not active yet. You can change your preference in My dashboard → My profile.</p>
+        <h2>Practice and ranking</h2>
+        <p>We save answers, flags, timing and scores to resume attempts and show solutions and performance. We use scores to calculate comparison ranks. Other students see their own results and rank, not your profile or individual answers.</p>
+        <h2>Access and service providers</h2>
+        <p>Authorised administrators can review profiles, attempts, plan requests and transaction records. Supabase provides authentication and database services. For test checkout, Cashfree receives order details including the amount and a customer identifier. We record payment status and references to confirm access.</p>
+        <h2>Keeping and correcting your data</h2>
+        <p>We keep records to provide your account history, resolve disputes and meet applicable record-keeping obligations. You can edit your profile or email us to request access, correction or deletion. We may verify account ownership first. Some records may need to be retained for legal reasons.</p>
+        <p>We use support emails and attachments to investigate and respond to your request. Please remove unrelated personal information before sending screenshots.</p>
+      }
+      @case ('#terms') {
+        <p>UtkalMock is an independently operated practice platform for Odisha teaching and government exams. It is run by an individual and has no government affiliation.</p>
+        <h2>Using your account</h2>
+        <p>Use accurate details and keep your credentials private. Access is for your own study. Do not share or sell access, redistribute question banks without permission, manipulate results or interfere with other accounts. We may restrict access for misuse. Contact us if you think a restriction was made in error.</p>
+        <h2>Tests and results</h2>
+        <p>Review the duration and marking scheme before starting. The timer continues if you leave a test. Check that answers have synced before closing it. Scores and ranks are for practice only. They do not guarantee selection or reflect an official exam result.</p>
+        <p>Check the recruiting authority’s notices for eligibility, dates and syllabus changes. If a question appears incorrect, send the paper title and question number to support.</p>
+        <h2>Plans and access</h2>
+        <p>A series includes the listed papers without expiry. A time-limited pass covers paid tests during the displayed period and does not automatically renew. Check the price, included papers and duration on <a href="#plans">Plans &amp; passes</a> before requesting access.</p>
+        <p>Access requests are free to submit and require approval. Cashfree checkout currently runs in test mode for authorised testers. No real payment is collected through it.</p>
+        <p>Read the <a href="#refunds">refund policy</a> and <a href="#privacy">privacy policy</a>. These terms do not limit rights protected by applicable law.</p>
+      }
+      @case ('#refunds') {
+        <aside><strong>Test payments only</strong>Cashfree sandbox transactions simulate payment. No money is collected and there is no amount to refund. A plan access request is also free.</aside>
+        <h2>When real payments are enabled</h2>
+        <p>If you are charged twice for the same purchase, we will refund the verified extra charge. If a technical issue prevents access, we will investigate and restore access or refund the affected purchase if we cannot provide it as promised.</p>
+        <p>You can also seek a refund if the service is defective, materially different from its description or otherwise falls short of your rights under applicable law.</p>
+        <h2>Cancellation and change of plans</h2>
+        <p>Email us to withdraw a pending request before approval. Once the promised digital access has been provided, we generally do not offer refunds for a change of mind or unused time. Passes expire automatically. Your statutory rights remain unaffected.</p>
+        <h2>How to report a problem</h2>
+        <p>Check Payment history before retrying a payment. Email us from your account address with the plan, order reference, date, amount and a description of the issue. Attach a redacted receipt if helpful.</p>
+        <p>We will review the order and access records and email you the outcome. Approved refunds go back to the original payment method. The time to appear in your account depends on your bank or payment provider.</p>
+      }
+      @case ('#contact') {
+        <p>UtkalMock is run by an individual. Email is our only support channel. We do not offer phone or WhatsApp support.</p>
+        <a class="mail" [href]="'mailto:' + email">{{email}} ↗</a>
+        <h2>What to include</h2>
+        <ul>
+          <li><strong>Login or profile</strong> — Email from your registered address and describe the step that failed.</li>
+          <li><strong>Mock tests</strong> — Include the exam, test title, question number and what you expected.</li>
+          <li><strong>Payments or refunds</strong> — Send the plan name, order reference, date and amount. Check our <a href="#refunds">refund policy</a> first.</li>
+          <li><strong>Privacy or complaints</strong> — Use “Privacy request” or “Complaint” in the subject and describe the outcome you need.</li>
+        </ul>
+        <aside><strong>Keep your account safe</strong>Never send a password, OTP, reset link, UPI PIN, CVV or full card number. Hide sensitive details in screenshots.</aside>
+      }
+    }
+    @if (page().hash !== '#contact') {
+      <div class="contact">Questions or complaints? Email <a [href]="'mailto:' + email">{{email}}</a></div>
+    }
+    <a href="#home">← Back to home</a>
+  </article>
+</div>
