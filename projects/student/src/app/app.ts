@@ -1,3 +1,4 @@
+import {PublicPricing} from './public-pricing';
 import {pages} from './support';
 import {SupportPageView} from './support-page';
 import {SiteFooter} from './site-footer';
@@ -10,7 +11,7 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account, Practice, Plans, SiteFooter, SupportPageView],
+  imports: [Account, Practice, Plans, SiteFooter, SupportPageView, PublicPricing],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './catalogue-and-responsive.css'],
 })

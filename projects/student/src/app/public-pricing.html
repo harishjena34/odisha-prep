@@ -1,0 +1,35 @@
+<section aria-label="Available plans">
+  @if (status() === 'loading') {
+    <p role="status">Loading prices…</p>
+  } @else if (status() === 'failed') {
+    <p role="alert">Prices are temporarily unavailable.</p>
+    <button class="retry" (click)="load()">Try again</button>
+  } @else {
+    <div class="offers">
+      @for (p of offers(); track $index) {
+        <article>
+          <small>{{p.months ? 'ALL-TEST PASS' : 'TEST SERIES'}}</small>
+          <h2>{{p.title}}</h2>
+          <div class="price">₹{{p.rupees.toLocaleString('en-IN')}}</div>
+          @if (p.months) {
+            <strong>{{p.months}} month{{p.months === 1 ? '' : 's'}} of access</strong>
+            <p>All current and new paid tests during your pass period. No automatic renewal.</p>
+          } @else {
+            <strong>No expiry</strong>
+            <details>
+              <summary>{{p.tests.length}} included test{{p.tests.length === 1 ? '' : 's'}}</summary>
+              <ul>@for (name of p.tests; track $index) { <li>{{name}}</li> }</ul>
+            </details>
+          }
+          <button (click)="login.emit()">Sign in to request access →</button>
+        </article>
+      } @empty {
+        <p>No plans available yet. <a href="#tests">Browse mock tests →</a></p>
+      }
+    </div>
+  }
+  <div class="help">
+    <p>Already have a plan? Sign in to check your access and payment history.</p>
+    <button class="retry" (click)="login.emit()">Student login</button>
+  </div>
+</section>
