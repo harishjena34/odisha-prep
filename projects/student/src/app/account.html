@@ -1,12 +1,23 @@
 <button class="launch" type="button" (click)="changeMode(false); panel.showModal()">{{ user() ? 'My dashboard' : 'Student login' }}</button>
-<dialog #panel aria-labelledby="account-heading" (close)="authForm.reset()">
+<dialog #panel aria-labelledby="account-heading" [class.history]="history()" (close)="history.set(false);authForm.reset()">
   <button class="close" type="button" aria-label="Close" (click)="panel.close()">×</button>
   <small>ODISHA PREP</small>
   <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
   @if (user(); as student) {
     @if (client; as db) {
       @for (current of [student]; track current.id) {
-        @defer (on immediate) { <student-profile [student]="current" [client]="db" (explore)="panel.close()" /> }
+        <div class="tabs">
+          <button [class.chosen]="!history()" [attr.aria-pressed]="!history()" (click)="history.set(false)">My profile</button>
+          <button [class.chosen]="history()" [attr.aria-pressed]="history()" (click)="history.set(true)">My attempts</button>
+        </div>
+        <div [hidden]="history()">
+          @defer (on immediate) { <student-profile [student]="current" [client]="db" (explore)="panel.close()" /> }
+        </div>
+        @if(history()){
+          @defer (on immediate) { <attempt-history [db]="db" /> }
+          @loading { <p>Loading attempts…</p> }
+          @error { <p role="alert">Please refresh the page to load your history.</p> }
+        }
       }
     }
     <button class="link" type="button" [disabled]="busy()" (click)="logout()">Sign out on this device</button>

@@ -1,0 +1,55 @@
+<div class="line">
+  <h3>My attempts</h3>
+  <button class="light" [disabled]="busy()" (click)="load()">Refresh attempts</button>
+</div>
+@if(error()){<p role="alert">{{error()}}</p>}
+@if(busy()){<p role="status">Loading…</p>}
+@if(history();as h){
+  @if(h.total){
+    <section aria-label="Performance summary">
+      <div>Completed<b>{{h.completed}}</b></div>
+      <div>In progress<b>{{h.total-h.completed}}</b></div>
+      <div>Accuracy<b>{{h.accuracy===null?'—':h.accuracy+'%'}}</b></div>
+    </section>
+    <p>Accuracy counts correct answers out of all answered questions in completed attempts.</p>
+    @for(row of h.items;track row.id){
+      <article>
+        <small>{{date(row.started_at)}} IST · {{row.finished_at ? (row.expired?'Time expired':'Submitted'):'In progress'}}</small>
+        <div class="line">
+          <h4>{{row.title}}</h4>
+          @if(row.score!==null){<strong>{{row.score.toFixed(2)}} / {{row.max_score.toFixed(2)}}</strong>}
+        </div>
+        @if(row.finished_at){
+          <p>{{row.right_count}} correct · {{row.wrong_count}} wrong · {{row.question_count-row.right_count-row.wrong_count}} skipped</p>
+          <button [disabled]="busy()" [attr.aria-expanded]="review()?.id===row.id" (click)="show(row)">{{review()?.id===row.id?'Hide solutions':'Review answers'}}</button>
+          @if(review();as r){
+            @if(r.id===row.id){
+              @for(q of r.questions;track $index;let i=$index){
+                <div class="solution">
+                  <small>{{q.subject}} · {{!r.answers[i]?'Skipped':r.answers[i]===q.answer?'Correct':'Incorrect'}}</small>
+                  <h4>{{i+1}}. {{q.question}}</h4>
+                  <p>Your answer: {{r.answers[i] ? r.answers[i]+'. '+q.options[letters.indexOf(r.answers[i])] : 'Skipped'}}</p>
+                  <p class="right">Correct: {{q.answer}}. {{q.options[letters.indexOf(q.answer)]}}</p>
+                  @if(q.explanation){<p>{{q.explanation}}</p>}
+                </div>
+              }
+            }
+          }
+        }@else{
+          <p>Deadline: {{date(row.deadline)}} IST</p>
+          <button [disabled]="busy()" (click)="resume(row)">Resume test</button>
+        }
+      </article>
+    }
+    @if(h.total>10){
+      <div class="line">
+        <button class="light" [disabled]="busy()||!page" (click)="load(page-1)">Newer</button>
+        <small>Page {{page+1}}</small>
+        <button class="light" [disabled]="busy()||(page+1)*10>=h.total" (click)="load(page+1)">Older</button>
+      </div>
+    }
+  }@else{<p>Your first attempt will appear here after you start a test.</p>}
+}
+@if(paper();as test){
+  <student-practice [test]="test" [db]="db()" (exit)="paper.set(null);load()"/>
+}

@@ -16,3 +16,7 @@ p{color:#46645b;font-size:14px;margin:8px 0}
 .error{color:#912923;background:#fff0eb}
 button:disabled{opacity:.6;cursor:default}
 @media(max-width:420px){.launch{font-size:12px;padding:10px}dialog{padding:22px}}
+dialog.history{width:min(710px,94vw);max-height:90dvh;overscroll-behavior:contain}
+.tabs{display:flex;gap:4px;background:#eef4f1;border-radius:12px;padding:4px;margin:12px 0 22px}
+.tabs button{flex:1;padding:10px 5px;background:transparent;color:#34544b}
+.tabs .chosen{color:#fff;background:#116e5c}
