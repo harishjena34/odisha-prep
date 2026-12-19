@@ -12,7 +12,9 @@
     "build:student": "ng build student",
     "build:admin": "ng build admin",
     "test:student": "ng test student --watch=false",
-    "test:admin": "ng test admin --watch=false"
+    "test:admin": "ng test admin --watch=false",
+    "pages:student": "node scripts/pages-config.mjs && npm run build:student",
+    "pages:admin": "node scripts/pages-config.mjs && npm run build:admin"
   },
   "private": true,
   "packageManager": "npm@11.21.3",
