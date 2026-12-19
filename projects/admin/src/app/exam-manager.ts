@@ -1,3 +1,4 @@
+import { MockBuilder } from './mock-builder';
 import { QuestionBank } from './question-bank';
 import {Component, input, signal, OnInit} from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -7,11 +8,12 @@ interface Exam {
   id:string; name:string; category:string; subtitle:string; subjects:string[]; published:boolean;
 }
 @Component({
-  selector:'exam-manager', imports:[FormsModule,QuestionBank],
+  selector:'exam-manager', imports:[FormsModule,QuestionBank,MockBuilder],
   templateUrl:'./exam-manager.html',styleUrl:'./exam-manager.css'
 })
 export class ExamManager implements OnInit {
   readonly db=input.required<SupabaseClient>();
+  protected tests=signal<Exam|null>(null);
   protected bank=signal<Exam|null>(null);
   protected rows=signal<Exam[]>([]);
   protected error=signal('');

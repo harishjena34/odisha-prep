@@ -52,7 +52,13 @@
             <div class="details">
               @if (exam.subjects.length) { <h4>Subjects</h4> }
               <ul>@for (subject of exam.subjects; track subject) { <li>{{subject}}</li> }</ul>
-              <p class="notice">No mock tests available yet.</p>
+              <h4>Mock tests</h4>
+              @for(test of exam.mock_tests;track test.id){
+                <p><strong>{{test.title}}</strong></p>
+                <p>{{test.question_count}} questions · {{test.duration_minutes}} min · {{(test.question_count * test.correct_points).toFixed(2)}} marks</p>
+                <p>+{{test.correct_points}} correct · −{{test.penalty}} wrong</p>
+                <p class="notice">Attempts not open yet.</p>
+              } @empty { <p class="notice">No mock tests available yet.</p> }
             </div>
           }
         </article>
