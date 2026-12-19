@@ -1,3 +1,4 @@
+import { Account } from './account';
 import { Component, computed, signal } from '@angular/core';
 
 type Category = 'Teaching' | 'Government';
@@ -12,6 +13,7 @@ interface Exam {
 
 @Component({
   selector: 'app-root',
+  imports: [Account],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

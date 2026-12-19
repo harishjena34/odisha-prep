@@ -1,0 +1,27 @@
+<button class="launch" type="button" (click)="changeMode(false); panel.showModal()">{{ user() ? 'My dashboard' : 'Student login' }}</button>
+<dialog #panel aria-labelledby="account-heading" (close)="authForm.reset()">
+  <button class="close" type="button" aria-label="Close" (click)="panel.close()">×</button>
+  <small>ODISHA PREP</small>
+  <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
+  @if (user(); as student) {
+    <p>Signed in as <strong>{{ student.user_metadata['full_name'] || student.email }}</strong></p>
+    <p>{{ student.email }}</p>
+    <a class="action" href="#exams" (click)="panel.close()">Explore exams →</a>
+    <button class="link" type="button" [disabled]="busy()" (click)="logout()">Sign out on this device</button>
+  }
+  <form #authForm [hidden]="!!user()" (submit)="submit($event, authForm)">
+    @if (!ready()) {
+      <p class="notice">Setup required. Add your Supabase project URL and publishable key in supabase.config.ts, then restart the student app.</p>
+    }
+    @if (notice()) { <p role="status" class="notice">{{ notice() }}</p> }
+    @if (mode() === 'register') {
+      <label>Full name<input name="name" required maxlength="80" autocomplete="name"></label>
+    }
+    <label>Email<input type="email" required name="email" autocomplete="email"></label>
+    <label>Password<input type="password" required name="password" [minLength]="mode() === 'register' ? 8 : 1" [autocomplete]="mode() === 'register' ? 'new-password' : 'current-password'"></label>
+    @if (mode() === 'register') { <p>Use at least 8 characters.</p> }
+    <button class="action" type="submit" [disabled]="!ready() || busy()">{{ busy() ? 'Please wait…' : mode() === 'login' ? 'Sign in' : 'Create account' }}</button>
+    <button class="link" type="button" [disabled]="busy()" (click)="authForm.reset(); changeMode(mode() === 'login')">{{ mode() === 'login' ? 'New here? Create an account' : 'Already registered? Sign in' }}</button>
+  </form>
+  @if (error()) { <p class="error" role="alert">{{ error() }}</p> }
+</dialog>
