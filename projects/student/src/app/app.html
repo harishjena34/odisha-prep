@@ -47,20 +47,23 @@
           <div class="card-top"><span class="exam-icon" [class]="exam.color" aria-hidden="true">{{exam.name.slice(0, 2).toUpperCase()}}</span><span class="category">{{exam.category}}</span></div>
           <h3>{{exam.name}}</h3>
           <p>{{exam.subtitle}}</p>
-          <button class="details-button" type="button" [attr.aria-expanded]="selected()?.id === exam.id" (click)="selected.set(selected()?.id === exam.id ? null : exam)">View details <span aria-hidden="true">→</span></button>
-          @if (selected()?.id === exam.id) {
+          <button class="details-button" type="button" [attr.aria-expanded]="selected() === exam.id" (click)="selected.set(selected() === exam.id ? null : exam.id)">View details <span aria-hidden="true">→</span></button>
+          @if (selected() === exam.id) {
             <div class="details">
-              <h4>Example subjects</h4>
+              @if (exam.subjects.length) { <h4>Subjects</h4> }
               <ul>@for (subject of exam.subjects; track subject) { <li>{{subject}}</li> }</ul>
-              <p class="notice">Test series will become available after the question bank and exam engine are connected.</p>
+              <p class="notice">No mock tests available yet.</p>
             </div>
           }
         </article>
       } @empty {
-        <p class="empty">No exams match your search. Try another exam name or subject.</p>
+        @if(catalogue.status()==='loading'){<p class="empty">Loading exams…</p>}
+        @else if(catalogue.status()==='failed'){<p class="empty" role="alert">Could not load exams. Please try again.</p>}
+        @else if(!catalogue.exams().length){<p class="empty">No exams published yet.</p>}
+        @else {<p class="empty">No exams match your search. Try another exam name or subject.</p>}
       }
     </div>
-    <p class="catalog-note">Preview catalogue: final subjects, test counts and exam patterns will be verified before launch.</p>
+    <div class="filters"><button type="button" [disabled]="catalogue.status()==='loading'" (click)="selected.set(null);catalogue.load()">Refresh exams</button></div>
   </section>
   <section class="shell how" id="how">
     <h2>How it works</h2>
@@ -71,4 +74,4 @@
     </div>
   </section>
 </main>
-<footer class="shell footer"><strong>odishaprep.</strong><span>Development preview · Test catalogue preview · Payments disabled.</span></footer>
+<footer class="shell footer"><strong>odishaprep.</strong><span>Development preview · Payments disabled.</span></footer>

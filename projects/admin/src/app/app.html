@@ -10,6 +10,7 @@
     <article>Suspended<b>{{s.suspended}}</b></article>
     <article>WhatsApp opt-ins<b>{{s.opted_in}}</b></article>
   </section>
+  @if (client; as db) { @defer (on immediate) { <exam-manager [db]="db" /> } }
   <section class="chart"><h2>Target exams</h2>
   @for(item of s.exams; track item.exam){
     <div class="row"><span>{{item.exam}}</span><progress [max]="s.profiles || 1" [value]="item.total" [attr.aria-label]="item.exam"></progress><strong>{{item.total}}</strong></div>

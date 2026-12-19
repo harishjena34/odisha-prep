@@ -1,4 +1,5 @@
-import { Component, OnInit, input, output, signal } from '@angular/core';
+import { Catalogue } from './catalogue';
+import { Component, inject, OnInit, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 
@@ -29,7 +30,13 @@ export class StudentProfile implements OnInit {
   protected readonly saved = signal<Profile|null>(null);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
-  protected readonly exams = ['OTET','OSSTET','Junior Teacher','OSSC CGL','OSSC CHSL','OSSSC','Other'];
+  private readonly catalogue=inject(Catalogue);
+  protected get exams() {
+    const names = this.catalogue.exams().map(item=>item.name);
+    const previous = this.saved()?.target_exam;
+    if(previous) names.push(previous);
+    return [...new Set([...names,'Other'])];
+  }
   protected name = '';
   protected phone = '';
   protected district = '';

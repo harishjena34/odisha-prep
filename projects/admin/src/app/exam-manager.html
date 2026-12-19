@@ -1,0 +1,30 @@
+<section>
+  <div class="line"><h2>Exam management</h2>
+    @if(!editing()){<button [disabled]="loading()" (click)="edit()">+ Add exam</button>}
+  </div>
+  @if(editing()){
+    <form (ngSubmit)="save()" ngNativeValidate>
+      <fieldset [disabled]="loading()">
+        <legend>{{current ? 'Edit exam' : 'New exam'}}</legend>
+        <label>Exam name<input placeholder="OTET" required maxlength="80" name="name" [(ngModel)]="name"></label>
+        <label>Category<select name="category" [(ngModel)]="category"><option>Teaching</option><option>Government</option></select></label>
+        <label class="wide">Short description<input required maxlength="200" name="subtitle" [(ngModel)]="subtitle"></label>
+        <label class="wide">Subjects (optional, comma-separated)<input name="topics" [(ngModel)]="topics" maxlength="1200"></label>
+        <div class="wide actions"><button type="submit">{{current?.published ? 'Update published exam' : 'Save draft'}}</button>
+        <button type="button" class="muted" (click)="editing.set(false);error.set('')">Cancel</button></div>
+      </fieldset>
+    </form>
+  }
+  @if(error()){<p role="alert">{{error()}}</p>}
+  @if(notice()){<p role="status">{{notice()}}</p>}
+  @if(!editing()){
+    @for (row of rows();track row.id) {
+      <div class="line exam">
+        <div><strong>{{row.name}}</strong> <span [class.live]="row.published">{{row.published?'Published':'Draft'}}</span><p>{{row.category}} · {{row.subtitle}}</p></div>
+        <div class="actions"><button class="muted" [disabled]="loading()" (click)="edit(row)">Edit</button>
+        <button [disabled]="loading()" (click)="save(row)">{{row.published?'Unpublish':'Publish'}}</button></div>
+      </div>
+    } @empty { @if(!loading()&&!error()){<p>No exams yet. Add your first exam to get started.</p>} }
+    <button class="muted" [disabled]="loading()" (click)="notice.set('');load()">{{loading()?'Loading…':'Refresh exams'}}</button>
+  }
+</section>

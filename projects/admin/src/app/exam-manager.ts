@@ -1,0 +1,57 @@
+import {Component, input, signal, OnInit} from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import type {SupabaseClient} from '@supabase/supabase-js';
+
+interface Exam {
+  id:string; name:string; category:string; subtitle:string; subjects:string[]; published:boolean;
+}
+@Component({
+  selector:'exam-manager', imports:[FormsModule],
+  templateUrl:'./exam-manager.html',styleUrl:'./exam-manager.css'
+})
+export class ExamManager implements OnInit {
+  readonly db=input.required<SupabaseClient>();
+  protected rows=signal<Exam[]>([]);
+  protected error=signal('');
+  protected notice=signal('');
+  protected loading=signal(false);
+  protected editing=signal(false);
+  protected current:Exam|null=null;
+  protected name=''; protected category='Teaching'; protected subtitle=''; protected topics='';
+  ngOnInit(){void this.load();}
+  protected edit(row?:Exam) {
+    this.current=row??null;this.name=row?.name??'';this.category=row?.category??'Teaching';
+    this.subtitle=row?.subtitle??'';this.topics=row?.subjects.join(', ')??'';
+    this.error.set('');this.notice.set('');this.editing.set(true);
+  }
+  protected async load(){
+    this.loading.set(true);this.error.set('');
+    try{
+      const {data,error}=await this.db().from('exam_catalogue').select('*').order('name');
+      if(error)throw error;
+      this.rows.set(data??[]);
+    }catch{this.rows.set([]);this.error.set('Could not load exams. Check the connection and Step 5 SQL setup.');}
+    finally{this.loading.set(false);}
+  }
+  protected async save(toggle?:Exam){
+    if(this.loading())return;
+    this.error.set('');this.notice.set('');
+    const fields={name:this.name.trim(),category:this.category,subtitle:this.subtitle.trim(),
+      subjects:[...new Set(this.topics.split(',').map(t=>t.trim()).filter(Boolean))]};
+    if(!toggle && (!fields.name||!fields.subtitle||fields.subjects.length>50)){
+      this.error.set('Enter a name, description and up to 50 subjects.');return;
+    }
+    this.loading.set(true);
+    try{
+      const table=this.db().from('exam_catalogue');
+      const request=toggle ? table.update({published:!toggle.published}).eq('id',toggle.id).eq('published',toggle.published) :
+        this.current ? table.update(fields).eq('id',this.current.id) : table.insert(fields);
+      const {error}=await request.select('id').single();
+      if(error){this.error.set(error.code==='23505'?'This exam name already exists.':'Could not save. Check admin access or refresh and retry.');return;}
+      this.editing.set(false);
+      this.notice.set(toggle ? (toggle.published?'Exam unpublished.':'Exam published. Refresh the student portal to see it.') : this.current?'Changes saved.':'Draft saved. Select Publish when ready.');
+      await this.load();
+    }catch{this.error.set('Connection error. Refresh before trying again.');}
+    finally{this.loading.set(false);}
+  }
+}
