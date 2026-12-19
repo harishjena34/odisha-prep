@@ -9,7 +9,7 @@ export class SiteFooter {
  readonly dashboard=output<'profile'|'history'|'stats'>();
  readonly category=output<Category|'All'>();
  readonly year=new Date().getFullYear();
- readonly topics=['About Odisha Prep','Frequently asked questions','Payments & access','Account privacy'] as const;
+ readonly topics=['About UtkalMock','Frequently asked questions','Payments & access','Account privacy'] as const;
  readonly topic=signal<number>(0);
  show(index:number,panel:HTMLDialogElement){
   this.topic.set(index);

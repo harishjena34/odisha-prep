@@ -1,6 +1,6 @@
 <dialog [class.wide]="attempt()?.state==='running' && !confirm()" #paper aria-labelledby="test-heading" (cancel)="$event.preventDefault();close()">
   <header>
-    <div><small>ODISHA PREP · PRACTICE</small><h2 id="test-heading">{{attempt()?.title || test().title}}</h2></div>
+    <div><small>UTKALMOCK · PRACTICE</small><h2 id="test-heading">{{attempt()?.title || test().title}}</h2></div>
     <button class="pale" [disabled]="busy()" (click)="close()">{{attempt()?.state==='running'?'Save & exit':'Close'}}</button>
   </header>
   @if(error()){<div role="alert">{{error()}} <button class="pale" (click)="send('status')" [disabled]="busy()">Reload saved state</button></div>}

@@ -1,7 +1,7 @@
 <button class="launch" type="button" (click)="changeMode(false); panel.showModal()">{{ user() ? 'My dashboard' : 'Student login' }}</button>
 <dialog #panel aria-labelledby="account-heading" [class.workspace]="!!user()"  (close)="section.set('profile');authForm.reset()">
   <button class="close" type="button" aria-label="Close" (click)="panel.close()">×</button>
-  <small><img src="prep.svg" alt="" width="30" height="30">ODISHA PREP</small>
+  <small><img src="prep.svg" alt="" width="30" height="30">UTKALMOCK</small>
   <h2 id="account-heading">{{ user() ? 'Student dashboard' : mode() === 'login' ? 'Welcome back' : 'Create your account' }}</h2>
   @if (user(); as student) {
     @if (client; as db) {

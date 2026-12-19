@@ -2,7 +2,7 @@
  <div class="layout">
   @if(menu()){<button class="shade" aria-label="Dismiss menu" (click)="hideMenu()"></button>}
   <aside [class.open]="menu()" id="sidebar">
-   <div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span><button class="mobile" aria-label="Close navigation" (click)="hideMenu()">×</button></div>
+   <div class="brand"><img src="prep.svg" alt="">Utkal<span>Mock</span><button class="mobile" aria-label="Close navigation" (click)="hideMenu()">×</button></div>
    <nav aria-label="Administration">
     @for(item of entries;track item.label){
      @if(item.group){<small>{{item.group}}</small>}
@@ -96,15 +96,15 @@
  </div>
 }@else{
  <main class="signin">
-  <div class="picture"><div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span></div>
+  <div class="picture"><div class="brand"><img src="prep.svg" alt="">Utkal<span>Mock</span></div>
    <small>ADMIN PORTAL</small><h2>Manage your<br>exam programme.</h2>
    <img src="odisha.svg" alt="" class="art">
   </div>
   <div class="formwrap">
-   <div class="brand"><img src="prep.svg" alt="">Odisha<span>Prep</span></div>
+   <div class="brand"><img src="prep.svg" alt="">Utkal<span>Mock</span></div>
   <section class="login">
     <h1>Admin sign in</h1>
-    <p>Use an account approved for Odisha Prep administration.</p>
+    <p>Use an account approved for UtkalMock administration.</p>
     @if (!configured()){<p role="alert">Check the student app’s Supabase project URL and publishable key.</p>}
     <form #credentials (submit)="access($event, credentials)">
       <label>Email address<input type="email" name="email" autocomplete="username" required></label>

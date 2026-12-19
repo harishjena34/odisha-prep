@@ -2,9 +2,9 @@
  <div class="wrap">
   <div class="links">
    <div class="identity">
-    <a href="#home" class="word"><img src="prep.svg" alt="" width="42" height="42">Odisha<span>Prep</span></a>
+    <a href="#home" class="word"><img src="prep.svg" alt="" width="42" height="42">Utkal<span>Mock</span></a>
     <p>Timed mock tests, answer explanations and progress tracking for Odisha teaching and government exams.</p>
-    <button class="about" (click)="show(0,info)">About Odisha Prep <span aria-hidden="true">↗</span></button>
+    <button class="about" (click)="show(0,info)">About UtkalMock <span aria-hidden="true">↗</span></button>
    </div>
    <div>
     <h2>Explore exams</h2>
@@ -32,7 +32,7 @@
    </div>
   </div>
   <div class="base">
-   <span>© {{year}} Odisha Prep</span>
+   <span>© {{year}} UtkalMock</span>
    <span>Independent practice platform. No government affiliation.</span>
    <button (click)="top()">Back to top <span aria-hidden="true">↑</span></button>
   </div>
@@ -41,11 +41,11 @@
 <dialog #info aria-labelledby="help-heading" (click)="$event.target===info && info.close()">
  <div class="inside">
   <button class="close" aria-label="Close help" (click)="info.close()">×</button>
-  <small>ODISHA PREP</small>
+  <small>UTKALMOCK</small>
   <h2 id="help-heading">{{topics[topic()]}}</h2>
   @switch(topic()){
    @case(0){
-    <p>Odisha Prep helps you prepare for teaching and government recruitment exams in Odisha. Choose a paper, practise with a timer and review your saved answers.</p>
+    <p>UtkalMock helps you prepare for teaching and government recruitment exams in Odisha. Choose a paper, practise with a timer and review your saved answers.</p>
     <h3>What your scores mean</h3>
     <p>Your rank compares practice results on the same version of a mock test. Check the recruiting authority’s official notice for eligibility, dates and final results.</p>
     <a href="#exams" (click)="info.close();category.emit('All')">Explore exams →</a>

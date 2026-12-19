@@ -27,7 +27,7 @@
         <label>Mobile number (+91) *<input name="mobile" type="tel" autocomplete="tel" required
           placeholder="10-digit Indian number" [ngModel]="phone" (ngModelChange)="phone=$event; whatsapp=false"></label>
         <label class="opt"><input type="checkbox" name="updates" [(ngModel)]="whatsapp" [disabled]="changed">
-          <span>Send me exam reminders and result alerts from Odisha Prep on WhatsApp when available. Optional. I can turn this off here anytime.</span>
+          <span>Send me exam reminders and result alerts from UtkalMock on WhatsApp when available. Optional. I can turn this off here anytime.</span>
         </label>
         @if (changed) { <p>Save your new number first, then edit your profile to opt in again.</p> }
         <label>District<input name="district" maxlength="60" [(ngModel)]="district"></label>
