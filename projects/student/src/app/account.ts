@@ -1,3 +1,4 @@
+import {PerformancePanel} from './performance-panel';
 import { AttemptHistory } from './attempt-history';
 import { StudentProfile } from './student-profile';
 import { Component, ElementRef, viewChild, DestroyRef, inject, signal } from '@angular/core';
@@ -6,14 +7,14 @@ import { supabaseConfig } from './supabase.config';
 
 @Component({
   selector: 'app-account',
-  imports: [StudentProfile, AttemptHistory],
+  imports: [StudentProfile, AttemptHistory, PerformancePanel],
   templateUrl: './account.html',
   styleUrl: './account.css',
 })
 export class Account {
   private readonly destroyRef = inject(DestroyRef);
   client?: SupabaseClient;
-  protected readonly history = signal(false);
+  protected readonly section = signal<'profile'|'history'|'stats'>('profile');
   readonly panel = viewChild.required<ElementRef<HTMLDialogElement>>("panel");
   openLogin() { this.changeMode(false); this.panel().nativeElement.showModal(); }
   readonly user = signal<User | null>(null);
@@ -30,7 +31,7 @@ export class Account {
     this.client = createClient(url, key);
     this.ready.set(true);
     const { data } = this.client.auth.onAuthStateChange((_event, session) => {
-      if(this.user()?.id !== session?.user.id) this.history.set(false);
+      if(this.user()?.id !== session?.user.id) this.section.set('profile');
       this.user.set(session?.user ?? null);
     });
     this.destroyRef.onDestroy(() => data.subscription.unsubscribe());

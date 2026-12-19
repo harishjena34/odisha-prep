@@ -1,0 +1,35 @@
+:host{display:block;font-size:14px;line-height:1.45;color:#163e35}
+.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.controls{align-items:end;margin-bottom:18px}
+label{flex:1;min-width:140px;font-size:13px;font-weight:600}
+select,button{font:inherit;cursor:pointer;color:inherit}
+select{display:block;background:white;width:100%;margin-top:5px;border:1px solid #c0d6cd;border-radius:10px;height:42px;padding:6px}
+button{border:0}
+.refresh{border-radius:10px;background:#e3f2eb;color:#105f51;font-weight:700;height:42px;padding:0 15px}
+button:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.grid div,.time div{font-size:13px;background:#edf5f2;padding:13px;border-radius:12px}
+.grid .highlight{background:#0c5c4f;color:white}
+.grid b,.time b{display:block;font-size:22px;margin-top:3px;line-height:1.25}
+section{margin-top:15px;border:1px solid #d7e6e0;border-radius:16px;padding:17px;background:white}
+h3{font-size:17px;letter-spacing:-.3px;margin:0 0 8px}
+p,small{font-size:13px;color:#506b64;line-height:1.5;margin:8px 0 0}
+.track{display:flex;height:10px;border-radius:8px;background:#dfe9e9;overflow:hidden;margin:10px 0}
+i{display:block;background:#15856d}
+.bad{background:#d76637}
+.plot{display:flex;position:relative;justify-content:space-around;height:122px;margin:18px 0 32px;background:repeating-linear-gradient(#eaf1ee 0 1px,transparent 1px 25%)}
+.zero{position:absolute;height:1px;background:#76958d;width:100%}
+.plot button{flex:1;max-width:60px;min-width:0;position:relative;background:none;padding:0}
+.plot i{position:absolute;left:18%;width:64%;border-radius:4px;min-height:3px;opacity:.62}
+.plot [aria-pressed=true] i,.plot button:hover i{opacity:1}
+.plot span{font-size:12px;position:absolute;top:103%;left:0;right:0}
+.plot [aria-pressed=true] span{font-weight:800;text-decoration:underline}
+.detail,.good,.review{padding:10px 12px;border-radius:10px;background:#edf7f2}
+.good,.review{margin-top:8px;font-weight:600}
+.review{background:#fff2df;color:#824309}
+.subject{margin-top:15px}
+.subject .track{margin:5px 0}
+.time div{flex:1;min-width:108px}
+.time b{font-size:18px}
+[role=alert]{color:#912923}
+@media(max-width:530px){.grid{grid-template-columns:1fr 1fr}section{padding:12px}.time div{min-width:95px;padding:9px}.time b{font-size:16px}}

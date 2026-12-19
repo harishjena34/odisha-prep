@@ -1,0 +1,94 @@
+<div class="row controls">
+ <label>Test or version
+  <select #pick [disabled]="busy()" (change)="load(pick.value)">
+   <option value="" [selected]="!selected()">All tests</option>
+   @for(e of editions();track key(e)){
+    <option [value]="key(e)" [selected]="selected()===key(e)">{{e.title}} · v{{e.revision}} ({{e.attempts}})</option>
+   }
+  </select>
+ </label>
+ <button class="refresh" [disabled]="busy()" (click)="load()">Refresh</button>
+</div>
+@if(busy()){<p role="status">Calculating your results…</p>}
+@if(error()){<p role="alert">{{error()}}</p>}
+@if(report();as r){
+ @if(!r.attempts){
+  <section><h3>Your first result will appear here</h3><p>Finish a mock test, then open Performance to see your score and subject breakdown.</p></section>
+ }@else{
+  <div class="grid">
+   <div class="highlight">Accuracy<b>{{r.accuracy===null?'—':r.accuracy+'%'}}</b></div>
+   <div>Avg score<b>{{r.avg_pct}}%</b></div>
+   <div>Tests<b>{{r.tests}}</b></div>
+   <div>Attempts<b>{{r.attempts}}</b></div>
+  </div>
+  <p>Completed attempts, including retries. Accuracy excludes skips. Average score includes penalties and weights each attempt equally.</p>
+  <section>
+   <h3>Question breakdown</h3>
+   @let total=r.correct+r.wrong+r.skipped;
+   <div class="track" aria-hidden="true"><i [style.width.%]="100*r.correct/total"></i><i class="bad" [style.width.%]="100*r.wrong/total"></i></div>
+   <div class="row"><span>Correct <b>{{r.correct}}</b></span><span>Wrong <b>{{r.wrong}}</b></span><span>Skipped <b>{{r.skipped}}</b></span></div>
+  </section>
+  <section>
+   <div class="row"><h3>Score trend</h3><small>Last {{r.recent.length}} · oldest first</small></div>
+   <div class="plot" aria-label="Scores by attempt">
+    <div class="zero" [style.bottom.%]="baseline()"></div>
+    @for(pt of r.recent;track $index){
+     <button [attr.aria-pressed]="active()===$index" [attr.aria-label]="pt.title+' '+pt.pct+'%'" [title]="pt.pct+'%'" (click)="active.set($index)">
+      <i [class.bad]="pt.pct<0" [style.bottom.%]="pt.pct<0?baseline()-height(pt.pct):baseline()" [style.height.%]="height(pt.pct)"></i>
+      <span>{{$index+1}}</span>
+     </button>
+    }
+   </div>
+   @if(r.recent[active()];as pt){
+    <div class="detail" aria-live="polite">
+     <div class="row"><b>{{pt.title}}</b><b>{{pt.score}} / {{pt.maximum}} · {{pt.pct}}%</b></div>
+     <small>{{pt.finished_at|date:'dd MMM yyyy, h:mm a':'+0530'}} IST · {{duration(pt.seconds)}}</small>
+    </div>
+   }
+   <p>Select a bar to view an attempt. The line marks zero. Orange bars show negative scores.</p>
+  </section>
+  <section>
+   <h3>Subject analysis</h3>
+   @let eligible=top();
+   @if(eligible.length>1 && eligible[0].accuracy!==eligible[eligible.length-1].accuracy){
+    @let best=eligible[0].accuracy;
+    @let weakest=eligible[eligible.length-1].accuracy;
+    <p>Comparing subjects with at least 5 answered questions each.</p>
+    @for(s of eligible;track s.subject){
+     @if(s.accuracy===best){<div class="good">Strongest · {{s.subject}} ({{s.accuracy}}%)</div>}
+     @if(s.accuracy===weakest){<div class="review">Practise next · {{s.subject}} ({{s.accuracy}}%)</div>}
+    }
+   }@else if(eligible.length>1){<p>Accuracy is tied across the subjects with at least 5 answers.</p>}
+   @else{<p>Answer 5 or more questions in each of two subjects to compare strengths.</p>}
+   @for(s of r.subjects;track s.subject){
+    <div class="subject">
+     <div class="row"><b>{{s.subject}}</b><b>{{s.accuracy===null?'No answers':s.accuracy+'%'}}</b></div>
+     <div class="track" aria-hidden="true"><i [style.width.%]="s.accuracy??0"></i></div>
+     <small>{{s.correct}} correct · {{s.wrong}} wrong · {{s.skipped}} skipped</small>
+    </div>
+   }
+  </section>
+  <section>
+   <h3>Time analysis</h3>
+   <div class="row time">
+    <div>Total<b>{{duration(r.total_seconds)}}</b></div>
+    <div>Avg per attempt<b>{{duration(r.avg_seconds)}}</b></div>
+    <div>Timed out<b>{{r.timeouts}}</b></div>
+   </div>
+   <p>Elapsed time includes breaks and stops at submission or the time limit.</p>
+  </section>
+  @if(r.ranking;as rank){
+   <section>
+    <h3>{{selected()?'Test rank':'Latest test rank'}}</h3>
+    <p>{{rank.title}} · v{{rank.revision}} · Personal best {{rank.best}} marks</p>
+    @if(rank.size>1){
+     <div class="time row">
+      <div>Rank<b>{{rank.position}} / {{rank.size}}</b></div>
+      <div>Percentile<b>{{rank.percentile}}</b></div>
+     </div>
+     <p>One best score per active student on this version. Equal scores share a rank. Percentile is the percentage of all participants scoring below you.</p>
+    }@else{<p>Rank and percentile will appear when another active student completes this version.</p>}
+   </section>
+  }
+ }
+}

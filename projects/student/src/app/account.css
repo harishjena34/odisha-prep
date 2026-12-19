@@ -20,3 +20,6 @@ dialog.history{width:min(710px,94vw);max-height:90dvh;overscroll-behavior:contai
 .tabs{display:flex;gap:4px;background:#eef4f1;border-radius:12px;padding:4px;margin:12px 0 22px}
 .tabs button{flex:1;padding:10px 5px;background:transparent;color:#34544b}
 .tabs .chosen{color:#fff;background:#116e5c}
+.tabs{flex-wrap:wrap}
+.tabs button{min-width:85px}
+@media(max-width:460px){dialog.history{padding:17px}.tabs button{font-size:12px;min-width:72px}}
