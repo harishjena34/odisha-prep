@@ -72,7 +72,10 @@ describe('Public policies and support', () => {
     }
     f.componentInstance.route.set('#plans');
     f.detectChanges();
-    expect(root.querySelector('main a[href="#refunds"]')).toBeTruthy();
+    for (const hash of ['#terms', '#refunds']) {
+      expect(root.querySelector(`.subpage > p a[href="${hash}"]`)).toBeNull();
+      expect(root.querySelector(`footer a[href="${hash}"]`)).toBeTruthy();
+    }
   });
 
   it('renders each policy with email support and explains sandbox payments', async () => {

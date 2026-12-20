@@ -1,4 +1,3 @@
-.policies a{color:#106853;text-decoration:underline;text-underline-offset:3px}
 :host{display:block;color:#123f37;--teal:#0e6253;--line:#d9e3dc;--paper:#fffefa}
 .shell{width:min(1160px,90%);margin-inline:auto}
 .topbar{background:var(--paper);border-bottom:1px solid #13392f1a;position:sticky;top:0;z-index:5}
