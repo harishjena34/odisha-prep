@@ -10,5 +10,7 @@ it('requests published rows and recovers from a failed fetch',async()=>{
  await vi.waitFor(()=>expect(c.status()).toBe('failed'));
  await c.load();
  expect(fake.mock.calls[0][0]).toContain('published=eq.true');
+ expect(fake.mock.calls[0][0]).toContain('mock_tests(id,created_at,');
+ expect(fake.mock.calls[0][0]).toContain('mock_tests.published=eq.true');
  expect(c.exams()[0].name).toBe('OTET');
 });

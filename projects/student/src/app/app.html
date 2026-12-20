@@ -47,10 +47,28 @@
       <span class="tag">{{e.category}}</span>
      </div>
      <h3>{{e.name}}</h3><p>{{e.subtitle}}</p>
-     <div class="spread bottom"><b>{{e.mock_tests.length}} mock {{e.mock_tests.length===1?'test':'tests'}}</b><span aria-hidden="true">↗</span></div>
+     <div class="spread bottom">
+      @if(e.mock_tests.length){
+       <b>{{e.mock_tests.length}} mock {{e.mock_tests.length===1?'test':'tests'}}</b>
+      } @else {
+       <b class="soon">Coming Soon</b>
+      }
+      <span aria-hidden="true">→</span></div>
     </a>
    } @empty {
-    @if(catalogue.status()==='ready'&&catalogue.exams().length){<div class="empty">No exams match. <button (click)="query.set('');chooseCategory('All')">Clear filters</button></div>}
+    @if(catalogue.status()==='ready'){
+     @if(category()!=='All' && !query().trim()){
+      <div class="empty category-notice" role="status">
+       <h3>{{category()}} exams coming soon</h3>
+       <p>New exams in this category will appear here when they’re published.</p>
+       @if(catalogue.exams().length){
+        <button type="button" (click)="footerCategory('All')">View all exams →</button>
+       }
+      </div>
+     } @else if(catalogue.exams().length){
+      <div class="empty" role="status">No exams match. <button (click)="query.set('');chooseCategory('All')">Clear filters</button></div>
+     }
+    }
    }
   </div>
  </section>
@@ -107,11 +125,33 @@
  <div class="shell reload">
   @if(catalogue.status()==='loading'){<p role="status">Loading exams…</p>}
   @else if(catalogue.status()==='failed'){<p role="alert">Could not load exams. Check your connection and try again.</p>}
-  @else if(page()==='home' && !catalogue.exams().length){<p>No exams published yet.</p>}
+  @else if(page()==='home' && !catalogue.exams().length && (category()==='All'||query().trim())){<p>No exams published yet.</p>}
   <button [disabled]="catalogue.status()==='loading'" (click)="catalogue.load()">↻ Refresh exams</button>
  </div>
 }
 @if(page()==='home'){
+ @if(catalogue.status()==='ready' && latest().length){
+  <section class="shell latest" aria-labelledby="latest-heading">
+   <div class="spread">
+    <h2 id="latest-heading">Latest mock tests</h2>
+    <a class="all-tests" href="#tests">View all mock tests →</a>
+   </div>
+   <div class="cards">
+    @for(t of latest();track t.id){
+     <article class="paper">
+      <div class="spread"><b>{{t.exam}}</b><span class="tag" [class.paid]="t.requires_access">{{t.requires_access?'Paid':'Free'}}</span></div>
+      <h3>{{t.title}}</h3>
+      <p>{{t.question_count}} {{t.question_count===1?'question':'questions'}} · {{t.duration_minutes}} min · {{+(t.question_count*t.correct_points).toFixed(2)}} marks</p>
+      <p>+{{t.correct_points}} correct · {{t.penalty > 0 ? '−' + t.penalty + ' wrong' : 'No negative marking'}}</p>
+      <div class="bottom spread">
+       <button class="cta" (click)="account.user()?practice.set(t):account.openLogin()">{{account.user()?'Open test':'Sign in to practise'}} →</button>
+       @if(t.requires_access){<a href="#plans">View plans</a>}
+      </div>
+     </article>
+    }
+   </div>
+  </section>
+ }
  <section class="how shell">
   <div class="kicker">How it works</div>
   <h2>From practice to progress</h2>

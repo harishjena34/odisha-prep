@@ -28,9 +28,17 @@ export class App {
   readonly search = signal('');
   readonly anyTests = computed(() => this.catalogue.exams().some(e => e.mock_tests.length > 0));
   readonly hasTests = computed(() => this.examId() ? !!this.current()?.mock_tests.length : this.anyTests());
+  private readonly publishedPapers = computed(() => this.catalogue.exams().flatMap(exam =>
+    exam.mock_tests.map(test => ({...test, exam:exam.name, examId:exam.id, category:exam.category}))
+  ));
+  readonly latest = computed(() => this.publishedPapers()
+    .map(test => ({test, time:Date.parse(test.created_at ?? '')}))
+    .filter(row => Number.isFinite(row.time))
+    .sort((a,b) => b.time - a.time || a.test.id.localeCompare(b.test.id))
+    .slice(0,3).map(row => row.test));
   readonly papers = computed(()=>{
     const q=this.search().trim().toLowerCase();
-    return this.catalogue.exams().flatMap(e=>e.mock_tests.map(t=>({...t,exam:e.name,examId:e.id,category:e.category})))
+    return this.publishedPapers()
       .filter(t=>(!this.examId()||this.examId()===t.examId)
        && (this.access()==='All'||t.requires_access===(this.access()==='Paid'))
        && (t.title+' '+t.exam).toLowerCase().includes(q))

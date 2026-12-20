@@ -130,3 +130,49 @@ it('separates unpublished tests, missing exams and filtered results', async () =
   expect(root.querySelector('availability-notice')).toBeNull();
   expect(root.querySelector('.reload [role=alert]')).toBeTruthy();
 });
+
+describe('Homepage catalogue', () => {
+  const exam = {id:'ot', name:'OTET', category:'Teaching' as const, color:'green', subtitle:'Teaching', subjects:[], mock_tests:[]};
+  async function home(){
+    const {Catalogue} = await import('./catalogue');
+    const f = TestBed.createComponent(App);
+    const c = TestBed.inject(Catalogue);
+    c.exams.set([exam]);
+    c.status.set('ready');
+    f.componentInstance.route.set('#home');
+    f.detectChanges();
+    return {f,c,root:f.nativeElement as HTMLElement};
+  }
+  it('distinguishes an empty category from a search and hides latest when empty',async()=>{
+    const {f,root} = await home();
+    expect(root.querySelector('.soon')?.textContent).toContain('Coming Soon');
+    expect(root.querySelector('.latest')).toBeNull();
+    root.querySelectorAll<HTMLButtonElement>('.catalogue .tabs button')[2].click();
+    f.detectChanges();
+    expect(root.querySelector('.category-notice')?.textContent).toContain('Government exams coming soon');
+    root.querySelector<HTMLButtonElement>('.category-notice button')!.click();
+    f.detectChanges();
+    expect(root.querySelector('.exam')).toBeTruthy();
+    const search = root.querySelector<HTMLInputElement>('.catalogue input')!;
+    search.value='unknown';
+    search.dispatchEvent(new Event('input'));
+    f.detectChanges();
+    expect(root.querySelector('.empty')?.textContent).toContain('Clear filters');
+    expect(root.querySelector('.category-notice')).toBeNull();
+  });
+  it('shows the three newest papers across exams and removes the section after unpublishing',async()=>{
+    const {f,c,root}=await home();
+    const paper=(n:number)=>({id:String(n),title:'Paper '+n,created_at:'2026-01-0'+n+'T10:00:00Z',
+      duration_minutes:10,correct_points:1,question_count:10,penalty:0,requires_access:n===4});
+    c.exams.set([{...exam,mock_tests:[paper(1),paper(3)]},
+      {...exam,id:'os',name:'OSSC',category:'Government',mock_tests:[paper(4),paper(2)]}]);
+    f.detectChanges();
+    expect(Array.from(root.querySelectorAll('.latest h3'),e=>e.textContent)).toEqual(['Paper 4','Paper 3','Paper 2']);
+    expect(root.querySelector('.latest .paid')?.textContent).toContain('Paid');
+    expect(root.querySelector('.soon')).toBeNull();
+    expect(root.querySelector('.latest a[href="#tests"]')).toBeTruthy();
+    c.exams.set([exam]);
+    f.detectChanges();
+    expect(root.querySelector('.latest')).toBeNull();
+  });
+});

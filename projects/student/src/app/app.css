@@ -30,3 +30,13 @@ button{background:none;color:inherit;border:0;padding:0}
 .cta span{font-size:22px;line-height:1}
 .cta:hover{background:#073f36}
 .secondary{border-bottom:1px solid #669684;padding:4px 0}
+.soon{display:inline-flex;align-items:center;gap:7px;border-radius:20px;background:#fff2d9;color:#815016;padding:5px 12px;font-size:13px}
+.soon:before{content:'';width:7px;height:7px;background:#d48a21;border-radius:50%}
+.catalogue .category-notice{background:linear-gradient(115deg,#eff8f2,#fffbef);border:1px solid #cfe3d8;padding:clamp(20px,4vw,36px)}
+.category-notice h3{margin:0 0 9px;font:400 clamp(24px,3vw,32px)/1.2 Fraunces,Georgia,serif}
+.category-notice p{max-width:46ch;margin:0 auto}
+.catalogue .category-notice button,.all-tests{color:var(--teal);font-weight:bold;padding:11px 0}
+.category-notice button:hover,.all-tests:hover{text-decoration:underline}
+.latest{margin-bottom:44px}
+.latest .cards{margin-top:20px}
+.latest>.spread{gap:5px 18px}
