@@ -74,6 +74,13 @@
         <button (click)="go('Plans & passes')">Manage plans</button>
         <button (click)="go('Transactions')">View transactions →</button>
        </section>
+       <section class="box" aria-label="Razorpay test connection">
+        <div class="heading">
+         <h2>Razorpay · Test Mode</h2>
+         <button class="refresh" data-rzp-check [disabled]="checkingRazorpay()" (click)="checkRazorpay()">{{checkingRazorpay()?'Checking…':'Check Razorpay'}}</button>
+        </div>
+        <p role="status">{{razorpayStatus() || 'Check test credentials only. No order or charge will be created.'}}</p>
+       </section>
       }
       @case('Students & results'){
        <section class="box">@defer(on immediate){<student-manager [db]="db" (changed)="access()" (denied)="logout()" />} @loading{Loading students…} @error{Refresh to reload students.}</section>

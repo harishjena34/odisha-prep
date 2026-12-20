@@ -4,7 +4,7 @@ import { App } from './app';
 import { supabaseConfig } from '../../../student/src/app/supabase.config';
 
 const api=vi.hoisted(()=>({
-  rpc:vi.fn(), from:vi.fn(),
+  rpc:vi.fn(), from:vi.fn(), functions:{invoke:vi.fn()},
   auth:{signInWithPassword:vi.fn(),signOut:vi.fn(),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}
 }));
 vi.mock('@supabase/supabase-js',()=>({createClient:()=>api}));
@@ -68,4 +68,22 @@ it('counts active questions and separates published mocks from drafts',async()=>
     expect(Array.from(el.querySelectorAll('.resource b'),b=>b.textContent)).toEqual(['1','8','3','0']);
   });
   expect(eq.mock.calls).toEqual([['archived',false],['published',true],['published',false]]);
+});
+
+it('checks Razorpay only on request and never displays raw provider data',async()=>{
+  api.rpc.mockResolvedValueOnce({data:{profiles:0,active:0,suspended:0,opted_in:0,exams:[]}});
+  const {el,f}=await submit();
+  expect(api.functions.invoke).not.toHaveBeenCalled();
+  const button=el.querySelector<HTMLButtonElement>('[data-rzp-check]')!;
+  api.functions.invoke.mockResolvedValueOnce({data:{code:'connected',detail:'private detail'}});
+  button.click();button.click();await f.whenStable();f.detectChanges();
+  expect(api.functions.invoke).toHaveBeenCalledTimes(1);
+  expect(api.functions.invoke).toHaveBeenCalledWith('razorpay-test-check',{body:{}});
+  expect(el.textContent).toContain('Razorpay test API connected');
+  expect(el.textContent).not.toContain('private detail');
+  api.functions.invoke.mockResolvedValueOnce({error:{message:'private detail'}});
+  button.click();await f.whenStable();f.detectChanges();
+  expect(el.textContent).not.toContain('private detail');
+  expect(el.textContent).not.toContain('API connected');
+  expect(el.textContent).toContain('deployment');
 });

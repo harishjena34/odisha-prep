@@ -70,7 +70,42 @@ export class App {
     }));
     if(this.version===generation && this.stats())this.library.set(values);
   }
+  protected readonly checkingRazorpay=signal(false);
+  protected readonly razorpayStatus=signal('');
+  private checkVersion=0;
+  protected async checkRazorpay(){
+    if(!this.client || !this.stats() || this.checkingRazorpay())return;
+    const version=++this.checkVersion;
+    this.checkingRazorpay.set(true);
+    this.razorpayStatus.set('');
+    const messages:Record<string,string>={
+      connected:'Razorpay test API connected. No payment was made.',
+      missing_keys:'Add both Razorpay test secrets in Supabase.',
+      test_id_required:'Use a Test Mode Key ID starting with rzp_test_.',
+      rejected:'Test credentials rejected. Check the matching test key pair.',
+      restricted:'Razorpay denied access. Check key permissions and IP restrictions.',
+      rate_limit:'Too many checks. Try again later.',
+      unavailable:'Service unavailable. Try again later.',
+      unexpected:'Unexpected Razorpay response. Connection not confirmed.'
+    };
+    const failure='Check the razorpay-test-check deployment and sign in again as admin.';
+    try{
+      const {data,error}=await this.client.functions.invoke('razorpay-test-check',{body:{}});
+      if(version===this.checkVersion){
+        const message=!error && typeof data?.code==='string' && Object.hasOwn(messages,data.code)
+          ? messages[data.code] : failure;
+        this.razorpayStatus.set(message);
+      }
+    }catch{
+      if(version===this.checkVersion)this.razorpayStatus.set(failure);
+    }finally{
+      if(version===this.checkVersion)this.checkingRazorpay.set(false);
+    }
+  }
   private reset(){
+    this.checkVersion++;
+    this.checkingRazorpay.set(false);
+    this.razorpayStatus.set('');
     this.version++;this.library.set(this.resources.map(()=>null));
     this.stats.set(null);this.page.set('Overview');this.menu.set(false);
   }
