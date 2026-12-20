@@ -176,3 +176,30 @@ describe('Homepage catalogue', () => {
     expect(root.querySelector('.latest')).toBeNull();
   });
 });
+
+describe('Dashboard navigation', () => {
+  it('keeps private panels off signed-out pages and hides catalogue controls', () => {
+    const f = TestBed.createComponent(App);
+    const root = f.nativeElement as HTMLElement;
+    for (const section of ['profile', 'history', 'stats']) {
+      f.componentInstance.route.set('#dashboard/' + section);
+      f.detectChanges();
+      expect(f.componentInstance.dashboard()).toBe(section);
+      expect(root.querySelector('main')?.textContent).toContain('Sign in to see');
+      expect(root.querySelector('student-dashboard, .reload, .hero')).toBeNull();
+    }
+    f.componentInstance.route.set('#dashboard/unknown');
+    expect(f.componentInstance.page()).toBe('home');
+  });
+
+  it('links empty history and results back to mock tests', async () => {
+    const {DashboardEmpty} = await import('./dashboard-empty');
+    const f = TestBed.createComponent(DashboardEmpty);
+    for (const kind of ['history','stats']) {
+      f.componentRef.setInput('kind',kind);
+      f.detectChanges();
+      expect(f.nativeElement.querySelector('a').getAttribute('href')).toBe('#tests');
+      expect(f.nativeElement.querySelector('h3').textContent).toContain(kind==='stats'?'first result':'No attempts');
+    }
+  });
+});

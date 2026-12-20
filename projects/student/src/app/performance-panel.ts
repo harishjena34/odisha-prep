@@ -1,3 +1,4 @@
+import { DashboardEmpty } from './dashboard-empty';
 import {Component,computed,input,signal,inject,PendingTasks,OnInit} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import type {SupabaseClient} from '@supabase/supabase-js';
@@ -11,7 +12,7 @@ interface Report extends Counts {
  tests:number;attempts:number;avg_pct:number;avg_marks:number;total_seconds:number;avg_seconds:number;
  timeouts:number;editions:Edition[];subjects:Subject[];recent:Point[];ranking:Rank|null;
 }
-@Component({selector:'performance-panel',imports:[DatePipe],templateUrl:'./performance-panel.html',styleUrl:'./performance-panel.css'})
+@Component({selector:'performance-panel',imports:[DashboardEmpty,DatePipe],templateUrl:'./performance-panel.html',styleUrl:'./performance-panel.css'})
 export class PerformancePanel implements OnInit {
  readonly db=input.required<SupabaseClient>();
  private tasks=inject(PendingTasks);

@@ -48,7 +48,7 @@
         <button class="light" [disabled]="busy()||(page+1)*10>=h.total" (click)="load(page+1)">Older</button>
       </div>
     }
-  }@else{<p>Your first attempt will appear here after you start a test.</p>}
+  }@else{<dashboard-empty kind="history" />}
 }
 @if(paper();as test){
   <student-practice [test]="test" [db]="db()" (exit)="paper.set(null);load()"/>

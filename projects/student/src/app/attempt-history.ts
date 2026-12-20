@@ -1,3 +1,4 @@
+import { DashboardEmpty } from './dashboard-empty';
 import {Component,input,signal,OnInit} from '@angular/core';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {Practice,type TestInfo} from './practice';
@@ -13,7 +14,7 @@ interface Review {
   questions:{subject:string;question:string;options:string[];answer:string;explanation:string}[];
 }
 
-@Component({selector:'attempt-history',imports:[Practice],templateUrl:'./attempt-history.html',styleUrl:'./attempt-history.css'})
+@Component({selector:'attempt-history',imports:[DashboardEmpty,Practice],templateUrl:'./attempt-history.html',styleUrl:'./attempt-history.css'})
 export class AttemptHistory implements OnInit {
   readonly db=input.required<SupabaseClient>();
   protected readonly history=signal<History|null>(null);

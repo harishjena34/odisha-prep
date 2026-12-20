@@ -12,3 +12,12 @@ h3{display:flex;align-items:center;gap:12px;font-size:23px;letter-spacing:-.7px}
 .avatar{display:grid;place-items:center;flex:none;background:#ffe9b9;width:50px;height:50px;border-radius:50%}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:9px;margin:22px 0}
 .facts p{padding:14px;margin:0;border:1px solid #e4ebe5;border-radius:12px;background:#fafbf8;color:#224c42}
+h3 small,.facts b{display:block;font:400 14px/1.55 DM,sans-serif;letter-spacing:0;color:#49655d}
+.facts p{font-weight:700;font-size:16px}
+h3{margin-top:0}
+button:hover{background:#0d5043}
+.cancel:hover,a:hover{background:#dcefe8}
+@media(min-width:840px){
+ fieldset{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ .opt,fieldset p,fieldset label:has([name=language]){grid-column:1/-1}
+}

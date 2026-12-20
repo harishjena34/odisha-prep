@@ -1,3 +1,5 @@
+import { dashboardSection } from './dashboard-nav';
+import { StudentDashboard } from './student-dashboard';
 import { AvailabilityNotice } from './availability';
 import {PublicPricing} from './public-pricing';
 import {pages} from './support';
@@ -12,14 +14,15 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [AvailabilityNotice, Account, Practice, Plans, SiteFooter, SupportPageView, PublicPricing],
+  imports: [StudentDashboard, AvailabilityNotice, Account, Practice, Plans, SiteFooter, SupportPageView, PublicPricing],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './catalogue-and-responsive.css'],
 })
 export class App {
   readonly route = signal(window.location.hash);
   readonly support = computed(() => pages.find(item => item.hash === this.route()));
-  readonly page = computed(()=>this.support()?'support':this.route()==='#plans'?'plans':this.route().startsWith('#tests')?'tests':'home');
+  readonly dashboard = computed(() => dashboardSection(this.route()));
+  readonly page = computed(()=>this.dashboard()?'dashboard':this.support()?'support':this.route()==='#plans'?'plans':this.route().startsWith('#tests')?'tests':'home');
   readonly examId = computed(()=>this.page()==='tests'?this.route().split('/')[1]||'':'');
   readonly current = computed(()=>this.catalogue.exams().find(e=>e.id===this.examId()));
   readonly access = signal<'All'|'Free'|'Paid'>('All');

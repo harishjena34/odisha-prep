@@ -1,4 +1,4 @@
-<p>{{ student().email }}</p>
+
 @switch (state()) {
   @case ('loading') { <p role="status">Loading profile…</p> }
   @case ('failed') {
@@ -7,12 +7,12 @@
   }
   @case ('view') {
     @if (saved(); as p) {
-      <h3><span class="avatar">{{p.full_name.slice(0,1).toUpperCase()}}</span>{{p.full_name}}</h3><div class="facts">
-      <p>{{p.mobile}} · Unverified</p>
-      <p>WhatsApp updates: {{ p.whatsapp_opt_in ? 'Requested' : 'Off' }}</p>
-      @if (p.district) { <p>District: {{p.district}}</p> }
-      @if (p.target_exam) { <p>Target exam: {{p.target_exam}}</p> }
-      @if (p.preferred_language) { <p>Preferred language: {{p.preferred_language}}</p> }
+      <h3><span class="avatar">{{p.full_name.slice(0,1).toUpperCase()}}</span><span>{{p.full_name}}<small>{{student().email}}</small></span></h3><div class="facts">
+      <p><b>Mobile · Unverified</b>{{p.mobile}}</p>
+      <p><b>WhatsApp updates</b>{{ p.whatsapp_opt_in ? 'Requested' : 'Off' }}</p>
+      @if (p.district) { <p><b>District</b>{{p.district}}</p> }
+      @if (p.target_exam) { <p><b>Target exam</b>{{p.target_exam}}</p> }
+      @if (p.preferred_language) { <p><b>Preferred language</b>{{p.preferred_language}}</p> }
       </div>@if (p.account_status === 'active') {
         <button (click)="edit()">Edit profile & preferences</button>
         <a href="#exams" (click)="explore.emit()">Explore exams →</a>
@@ -21,6 +21,7 @@
   }
   @case ('edit') {
     <h3>{{saved() ? 'Edit profile' : 'Complete your profile'}}</h3>
+    <p>{{student().email}}</p>
     <form (ngSubmit)="save()" ngNativeValidate>
       <fieldset [disabled]="busy()">
         <label>Full name *<input name="name" [(ngModel)]="name" required maxlength="80" autocomplete="name"></label>

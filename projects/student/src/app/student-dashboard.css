@@ -1,0 +1,36 @@
+:host{display:block;min-height:76vh;background:#f6f8f4;overflow-wrap:anywhere}
+.wrap{width:min(1120px,92%);margin:auto;padding:32px 0 56px}
+.banner{background:#fff5df;border:1px solid #e7e3d4;border-radius:22px;position:relative;overflow:hidden;padding:30px 4%;margin-bottom:24px}
+.banner div{position:relative;z-index:1}
+.banner img{position:absolute;right:0;bottom:-18%;height:158%}
+small{font-weight:bold;letter-spacing:2px;font-size:11px;color:#116552}
+h1{font:400 clamp(32px,4vw,48px)/1.12 Fraunces,Georgia,serif;letter-spacing:-.045em;margin-top:6px}
+.grid{display:grid;grid-template-columns:225px minmax(0,1fr);grid-template-rows:auto 1fr;gap:10px 24px}
+nav,.panel{background:white;border:1px solid #dce7df;border-radius:18px}
+nav{padding:10px;display:grid;gap:5px}
+.panel{grid-area:1/2/3/3;padding:clamp(16px,3vw,32px);min-width:0}
+a,button{font-size:15px;font-weight:700;display:flex;gap:11px;align-items:center;padding:13px;border-radius:10px}
+a:hover,button:hover{background:#edf6f1}
+a[aria-current]{color:white;background:#105c4d}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.links{border-top:1px solid #dfebe4;padding-top:6px;margin-top:6px}
+.links a,button{font-size:14px;color:#146654}
+button{border:0;background:transparent;margin:auto}
+.logout{align-self:start}
+[role=alert]{color:#922920;font-size:14px}
+@media(max-width:760px){
+ .wrap{padding:16px 0 28px}
+ .banner{padding:18px 4%;margin-bottom:12px;border-radius:15px}
+ .banner img{height:104%;bottom:0;right:-24px;opacity:.7}
+ .banner div{max-width:70%}
+ .grid{display:flex;flex-direction:column}
+ nav{grid-template-columns:repeat(3,minmax(0,1fr));padding:6px;gap:3px}
+ nav>a{font-size:clamp(11px,3.25vw,14px);text-align:center;padding:10px 0;flex-direction:column;gap:4px}
+ .links{grid-column:1/-1;display:flex;justify-content:space-evenly;margin:2px 0 0;padding:0}
+ .links a{padding:12px 3px;font-size:13px}
+ .logout{align-self:center}
+}
+@media(max-width:365px){
+ .banner img{right:-52px;opacity:.46}
+ h1{font-size:28px}
+}

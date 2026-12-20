@@ -1,0 +1,38 @@
+<div class="wrap">
+ <div class="banner">
+  <div><small>MY ACCOUNT</small><h1>Student dashboard</h1></div>
+  <img src="odisha.svg" alt="">
+ </div>
+ <div class="grid">
+  <nav aria-label="Student dashboard">
+   @for(item of tabs; track item.key){
+    <a [href]="'#dashboard/'+item.key" [attr.aria-current]="section()===item.key?'page':null">
+     <svg aria-hidden="true" viewBox="0 0 24 24"><path [attr.d]="item.icon"/></svg>{{item.label}}
+    </a>
+   }
+   <div class="links">
+    <a href="#tests">Mock tests →</a>
+    <a href="#plans">Plans &amp; passes →</a>
+   </div>
+  </nav>
+  <div class="panel">
+   <div [hidden]="section()!=='profile'">
+    <student-profile [student]="student()" [client]="db()" />
+   </div>
+   @if(section()==='history'){
+    @defer(on immediate){ <attempt-history [db]="db()" /> }
+    @loading { <p role="status">Loading attempts…</p> }
+    @error { <p role="alert">Refresh to reload attempts.</p> }
+   }
+   @if(section()==='stats'){
+    @defer(on immediate){ <performance-panel [db]="db()" /> }
+    @loading { <p role="status">Loading performance…</p> }
+    @error { <p role="alert">Refresh to reload performance.</p> }
+   }
+  </div>
+  <div class="logout">
+   <button type="button" [disabled]="busy()" (click)="signOut.emit()">Sign out on this device</button>
+   @if(error()){<p role="alert">{{error()}}</p>}
+  </div>
+ </div>
+</div>

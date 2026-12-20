@@ -13,7 +13,7 @@
 @if(error()){<p role="alert">{{error()}}</p>}
 @if(report();as r){
  @if(!r.attempts){
-  <section><h3>Your first result will appear here</h3><p>Finish a mock test, then open Performance to see your score and subject breakdown.</p></section>
+  <dashboard-empty kind="stats" />
  }@else{
   <div class="grid">
    <div class="highlight">Accuracy<b>{{r.accuracy===null?'—':r.accuracy+'%'}}</b></div>
