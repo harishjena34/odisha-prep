@@ -1,0 +1,54 @@
+import { TestBed } from '@angular/core/testing';
+import { expect, it, vi } from 'vitest';
+import { QuestionBank } from './question-bank';
+import { header, parseCSV } from './question-data';
+
+function csv(count: number) {
+  const rows = Array.from({length: count}, (_, i) =>
+    'Math,,Odia,Easy,"ପ୍ରଶ୍ନ ' + (i + 1) + ', 1+1?",1,2,3,4,B,Two');
+  return ['\uFEFF' + header, ...rows].join('\r\n');
+}
+
+it('rejects an oversized batch before preview', () => {
+  expect(() => parseCSV(csv(101), ['Math'])).toThrow(/100/);
+});
+
+it('previews 100 UTF-8 questions and writes only after confirmation', async () => {
+  const insert = vi.fn((rows: unknown[]) => ({
+    select: async () => ({data: rows.map((_, i) => ({id: String(i)})), error: null}),
+  }));
+  const table = {
+    select() { return this; },
+    eq() { return this; },
+    order() { return this; },
+    range: async () => ({data: [], count: 0, error: null}),
+    insert,
+  };
+  const f = TestBed.createComponent(QuestionBank);
+  f.componentRef.setInput('db', {from: () => table});
+  f.componentRef.setInput('exam', {id: 'exam1', name: 'OTET', subjects: ['Math']});
+  const root = f.nativeElement as HTMLElement;
+  const click = (label: string) => Array.from(root.querySelectorAll('button'))
+    .find(b => b.textContent.trim() === label)!.click();
+  f.detectChanges();
+  await f.whenStable();
+  f.detectChanges();
+  click('Import CSV');
+  f.detectChanges();
+  const input = root.querySelector<HTMLInputElement>('input[type=file]')!;
+  const bytes = new TextEncoder().encode(csv(100));
+  Object.defineProperty(input, 'files', {value: [{size: bytes.length, arrayBuffer: async () => bytes.buffer}]});
+  input.dispatchEvent(new Event('change'));
+  await f.whenStable();
+  f.detectChanges();
+  expect(root.querySelectorAll('.preview details')).toHaveLength(100);
+  expect(insert).not.toHaveBeenCalled();
+  click('Import 100 questions');
+  await f.whenStable();
+  f.detectChanges();
+  expect(insert).toHaveBeenCalledTimes(1);
+  const batch = insert.mock.calls[0][0];
+  expect(batch).toHaveLength(100);
+  expect(batch[99]).toMatchObject({exam_id: 'exam1', question: 'ପ୍ରଶ୍ନ 100, 1+1?', answer: 'B'});
+  expect(root.textContent).toContain('100 question(s) added.');
+});

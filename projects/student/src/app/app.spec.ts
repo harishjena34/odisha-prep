@@ -84,6 +84,7 @@ describe('Public policies and support', () => {
       f.detectChanges();
       expect(root.querySelector('h1')?.textContent).toBe(page.title);
       expect(root.querySelector('a[aria-current=page]')?.getAttribute('href')).toBe(page.hash);
+      expect(root.textContent).not.toMatch(/run by an individual|an individual operates/i);
       expect(root.querySelector('a[href="mailto:general.inquirie@gmail.com"]')).toBeTruthy();
       expect(root.querySelector('a[href^="tel:"],a[href*="wa.me"]')).toBeNull();
       if (page.hash==='#refunds') expect(root.textContent).toContain('No money is collected');
