@@ -85,7 +85,7 @@
       <div class="spread"><b>{{t.exam}}</b><span class="tag" [class.paid]="t.requires_access">{{t.requires_access?'Paid':'Free'}}</span></div>
       <h3>{{t.title}}</h3>
       <p>{{t.question_count}} questions · {{t.duration_minutes}} min · {{+(t.question_count*t.correct_points).toFixed(2)}} marks</p>
-      <p>+{{t.correct_points}} correct · −{{t.penalty}} wrong</p>
+      <p>+{{t.correct_points}} correct · {{t.penalty > 0 ? '−' + t.penalty + ' wrong' : 'No negative marking'}}</p>
       <div class="bottom spread"><button class="cta" (click)="account.user()?practice.set(t):account.openLogin()">{{account.user()?'Open test':'Sign in to practise'}} →</button>
        @if(t.requires_access){<a href="#plans">View plans</a>}
       </div>

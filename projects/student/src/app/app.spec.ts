@@ -49,6 +49,7 @@ describe('Student navigation',()=>{
     app.route.set('#tests/ot');
     fixture.detectChanges();
     expect(app.papers().map(t=>t.id)).toEqual(['b','a']);
+    expect(fixture.nativeElement.textContent).toContain('No negative marking');
     app.access.set('Paid');expect(app.papers().map(t=>t.id)).toEqual(['a']);
     app.route.set('#tests');app.access.set('Free');app.search.set('ossc');
     expect(app.papers().map(t=>t.id)).toEqual(['c']);

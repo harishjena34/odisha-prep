@@ -22,7 +22,7 @@
       } @else {
         <div class="work"><div>
         @if(a.questions[index()];as q){
-          <p>Question {{index()+1}} of {{a.questions.length}} · {{q.subject}} · +{{a.points}} / −{{a.penalty}}</p>
+          <p>Question {{index()+1}} of {{a.questions.length}} · {{q.subject}} · +{{a.points}} / {{a.penalty > 0 ? '−' + a.penalty : '0'}}</p>
           <h3>{{q.question}}</h3>
           <fieldset [disabled]="busy()||!!error()">
             <legend>Choose one answer</legend>
@@ -70,7 +70,7 @@
     @if(busy()){<p role="status">Loading test…</p>} @else {
       <h3>Before you start</h3>
       <div class="brief"><div>Questions<b>{{test().question_count}}</b></div><div>Minutes<b>{{test().duration_minutes}}</b></div><div>Marks<b>{{+(test().question_count*test().correct_points).toFixed(2)}}</b></div></div>
-      <p>Correct +{{test().correct_points}} · Wrong −{{test().penalty}} · Skipped 0</p>
+      <p>Correct +{{test().correct_points}} · {{test().penalty > 0 ? 'Wrong −' + test().penalty : 'No negative marking'}} · Skipped 0</p>
       <p>Each answer saves online. The timer continues if you leave. Reopen the test to resume. Only answers saved before the deadline count.</p>
       <button (click)="send('begin')">Start test</button>
     }
