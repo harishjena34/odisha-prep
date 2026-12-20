@@ -5,7 +5,7 @@
     @if(!editing() && view()==='Exams'){<button [disabled]="loading()" (click)="edit()">+ Add exam</button>}
   </div>
   @if(editing()){
-    <form (ngSubmit)="save()" ngNativeValidate>
+    <form #editor="ngForm" (ngSubmit)="save()" ngNativeValidate>
       <fieldset [disabled]="loading()">
         <legend>{{current ? 'Edit exam' : 'New exam'}}</legend>
         <label>Exam name<input placeholder="OTET" required maxlength="80" name="name" [(ngModel)]="name"></label>
@@ -13,7 +13,7 @@
         <label class="wide">Short description<input required maxlength="200" name="subtitle" [(ngModel)]="subtitle"></label>
         <label class="wide">Subjects (optional, comma-separated)<input name="topics" [(ngModel)]="topics" maxlength="1200"></label>
         <div class="wide actions"><button type="submit">{{current?.published ? 'Update published exam' : 'Save draft'}}</button>
-        <button type="button" class="muted" (click)="editing.set(false);error.set('')">Cancel</button></div>
+        <button type="button" class="muted" (click)="cancelEdit(!!editor.dirty)">Cancel</button></div>
       </fieldset>
     </form>
   }

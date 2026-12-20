@@ -16,3 +16,24 @@ it('loads a draft and publishes it on request',async()=>{
  expect(builder.update).toHaveBeenCalledWith({published:true});
  expect(root.textContent).toContain('Unpublish');
 });
+
+it('keeps edits if discard is declined and closes after confirmation',async()=>{
+ const f=TestBed.createComponent(ExamManager);
+ f.componentRef.setInput('db',{from:()=>({select:()=>({order:async()=>({data:[]})})})});
+ f.detectChanges();await f.whenStable();f.detectChanges();
+ const root=f.nativeElement as HTMLElement;
+ root.querySelector<HTMLButtonElement>('button')!.click();
+ f.detectChanges();await f.whenStable();
+ const name=root.querySelector<HTMLInputElement>('input[name=name]')!;
+ name.value='OTET';name.dispatchEvent(new Event('input'));f.detectChanges();
+ const cancel=root.querySelector<HTMLButtonElement>('form .muted')!;
+ const confirm=vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+ try{
+   cancel.click();f.detectChanges();
+   expect(root.querySelector('form')).toBeTruthy();
+   expect(name.value).toBe('OTET');
+   cancel.click();f.detectChanges();
+   expect(root.querySelector('form')).toBeNull();
+   expect(confirm).toHaveBeenCalledTimes(2);
+ }finally{confirm.mockRestore();}
+});

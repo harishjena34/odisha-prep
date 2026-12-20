@@ -1,7 +1,7 @@
 <section>
   <div class="line"><h2>{{exam().name}} · Question bank</h2>
-    @if(mode()==='list'){<button class="alt" [disabled]="busy()" (click)="back.emit()">Back to exams</button>}
-    @else{<button class="alt" [disabled]="busy()" (click)="reset()">Cancel</button>}
+    @if(mode()==='list'){<button class="alt" [disabled]="busy()" (click)="back.emit()">{{backLabel()}}</button>}
+    @else{<button class="alt" [disabled]="busy()" (click)="cancel()">Cancel</button>}
   </div>
   @if(!exam().subjects.length){<p>Add subjects in Edit exam before creating questions.</p>}
   <fieldset [disabled]="busy()">
@@ -11,7 +11,7 @@
       <button class="alt" [disabled]="!exam().subjects.length" (click)="reset();mode.set('csv')">Import CSV</button>
       <button class="alt" (click)="archived=!archived;reset();load()">{{archived?'View active':'View archived'}}</button>
     </div>
-    <form class="line" (ngSubmit)="note.set('');load()">
+    <form class="line skip-form-guard" (ngSubmit)="note.set('');load()">
       <select aria-label="Subject" name="subject" [(ngModel)]="filter"><option value="">All subjects</option>
         @for(s of exam().subjects;track s){<option>{{s}}</option>}
       </select>
@@ -19,7 +19,7 @@
       <button>Search</button>
     </form>
   } @else if(mode()==='form'){
-    <form class="grid" (ngSubmit)="save()" ngNativeValidate>
+    <form #editor="ngForm" class="grid" (ngSubmit)="save()" ngNativeValidate>
       <label>Subject<select required name="subject" [(ngModel)]="draft.subject">
         @for(s of exam().subjects;track s){<option>{{s}}</option>}
       </select></label>
@@ -42,11 +42,11 @@
     <div class="line"><button class="alt" (click)="template()">Download template</button>
     <input #csv type="file" aria-label="Select CSV" accept=".csv" (change)="read(csv.files?.[0]);csv.value=''"></div>
     @if(preview().length){
-      <div class="preview">@for(q of preview();track $index){
+      <div class="preview" data-unsaved>@for(q of preview();track $index){
         <details><summary>{{$index+1}}. {{q.question}} · {{q.subject}} · {{q.answer}}</summary>
         <p>{{q.options.join(' · ')}}</p><p>{{q.explanation}}</p></details>
       }</div>
-      <button (click)="save()">Import {{preview().length}} questions</button>
+      <button (click)="save()">Import {{preview().length}} {{preview().length===1?'question':'questions'}}</button>
     }
   }
   @if(busy()){<p role="status">Working…</p>}

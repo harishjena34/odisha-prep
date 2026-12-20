@@ -1,4 +1,5 @@
 import {Component,input,output,signal,OnInit} from '@angular/core';
+import {QuestionBank} from './question-bank';
 import {FormsModule} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Saved} from './question-data';
@@ -7,11 +8,26 @@ interface Test {
   id:string; title:string; duration_minutes:number; correct_points:number;
   penalty:number; published:boolean; revision:number; question_count:number;
 }
-@Component({selector:'mock-builder',imports:[FormsModule],templateUrl:'./mock-builder.html',styleUrl:'./mock-builder.css'})
+@Component({selector:'mock-builder',imports:[FormsModule,QuestionBank],templateUrl:'./mock-builder.html',styleUrl:'./mock-builder.css'})
 export class MockBuilder implements OnInit {
   readonly db=input.required<SupabaseClient>();
   readonly exam=input.required<{id:string;name:string;subjects:string[];published:boolean}>();
   readonly back=output<void>();
+  protected readonly inBank=signal(false);
+  protected readonly emptyBank=signal(false);
+  private initial='';
+  private snapshot(){
+    return JSON.stringify([this.title,this.minutes,this.correct,this.penalty,this.chosen().map(q=>q.id)]);
+  }
+  protected dirty(){return this.mode()==='edit' && this.snapshot()!==this.initial;}
+  protected cancel(){
+    if(!this.dirty() || window.confirm('Discard unsaved mock test changes?'))this.refresh();
+  }
+  protected returnFromBank(){
+    this.inBank.set(false);
+    this.filter=''; this.search='';
+    this.find();
+  }
   protected mode=signal<'list'|'edit'|'preview'>('list');
   protected tests=signal<Test[]>([]);
   protected chosen=signal<Saved[]>([]);
@@ -51,15 +67,18 @@ export class MockBuilder implements OnInit {
       this.chosen.set(data.map(row=>row.snapshot));
     }
     if(!preview)await this.fetchPage(0);
+    this.initial=this.snapshot();
     this.mode.set(preview?'preview':'edit');
   });}
   protected find(page=0){void this.run(()=>this.fetchPage(page));}
   private async fetchPage(page:number){
+    const unfiltered=!this.filter && !this.search.trim();
     let query=this.db().from('exam_questions').select('*',{count:'exact'}).eq('exam_id',this.exam().id).eq('archived',false);
     if(this.filter)query=query.eq('subject',this.filter);
     if(this.search.trim())query=query.ilike('question','%'+this.search.trim()+'%');
     const {data,count,error}=await query.order('created_at',{ascending:false}).order('id').range(page*20,page*20+19);
     if(error)throw error;
+    this.emptyBank.set(unfiltered && page===0 && !data?.length);
     this.available.set(data??[]);this.page=page;this.count=count??0;
   }
   protected selected(q:Saved){return this.chosen().some(x=>x.id===q.id);}

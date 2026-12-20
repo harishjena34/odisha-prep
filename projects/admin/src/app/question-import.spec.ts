@@ -43,6 +43,16 @@ it('previews 100 UTF-8 questions and writes only after confirmation', async () =
   f.detectChanges();
   expect(root.querySelectorAll('.preview details')).toHaveLength(100);
   expect(insert).not.toHaveBeenCalled();
+  const discard=vi.spyOn(window,'confirm').mockReturnValue(false);
+  try{
+    click('Cancel');
+    f.detectChanges();
+    input.dispatchEvent(new Event('change'));
+    f.detectChanges();
+    expect(discard).toHaveBeenCalledTimes(2);
+    expect(root.querySelectorAll('.preview details')).toHaveLength(100);
+    expect(insert).not.toHaveBeenCalled();
+  }finally{discard.mockRestore();}
   click('Import 100 questions');
   await f.whenStable();
   f.detectChanges();

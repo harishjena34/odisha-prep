@@ -26,3 +26,28 @@ it('saves a draft with four selected questions in order',async()=>{
  await render();
  expect(rpc).toHaveBeenCalledWith('save_mock_draft',expect.objectContaining({p_title:'Mock 01',p_questions:['1','2','3','4'],p_minutes:5,p_penalty:0}));
 });
+
+it('opens the same exam bank and reloads its questions without losing mock settings',async()=>{
+ const f=TestBed.createComponent(MockBuilder);
+ const rows:{id:string;question:string}[]=[];
+ const bank={select(){return this;},eq(){return this;},order(){return this;},range:async()=>({data:rows,count:rows.length})};
+ const tests={select(){return this;},eq(){return this;},order:async()=>({data:[]})};
+ f.componentRef.setInput('exam',{id:'ot',name:'OTET',subjects:['English'],published:true});
+ f.componentRef.setInput('db',{from:(t:string)=>t==='mock_tests'?tests:bank});
+ const root=f.nativeElement as HTMLElement;
+ const render=async()=>{f.detectChanges();await new Promise(r=>setTimeout(r,0));f.detectChanges();await f.whenStable();f.detectChanges();};
+ await render();
+ root.querySelector<HTMLButtonElement>('fieldset .line:nth-child(2) button')!.click();
+ await render();
+ const title=root.querySelector<HTMLInputElement>('input[name=title]')!;
+ title.value='English Paper';title.dispatchEvent(new Event('input'));await render();
+ root.querySelector<HTMLButtonElement>('.empty-bank button')!.click();
+ await render();
+ expect(root.querySelector('question-bank h2')?.textContent).toContain('OTET');
+ rows.push({id:'new',question:'New question'});
+ root.querySelector<HTMLButtonElement>('question-bank button')!.click();
+ await render();
+ expect(root.querySelector('question-bank')).toBeNull();
+ expect(root.querySelector<HTMLInputElement>('input[name=title]')?.value).toBe('English Paper');
+ expect(root.querySelector('.pick')?.textContent).toContain('New question');
+});

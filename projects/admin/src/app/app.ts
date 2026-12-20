@@ -26,15 +26,31 @@ export class App {
     {label:'Plans & passes',group:'Access & payments',icon:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 8v1 M15 12v1 M15 16v1'},
     {label:'Transactions',icon:'M2 5h20v14H2z M2 10h20 M6 15h4'}
   ];
-  protected readonly library=signal<(number|null)[]>([null,null,null]);
-  protected readonly resources:Page[]=['Exams','Question bank','Mock tests'];
+  protected readonly resources = [
+    {label:'Exams', page:'Exams', table:'exam_catalogue'},
+    {label:'Total questions', page:'Question bank', table:'exam_questions'},
+    {label:'Published mocks', page:'Mock tests', table:'mock_tests', published:true},
+    {label:'Draft mocks', page:'Mock tests', table:'mock_tests', published:false}
+  ] as const;
+  protected readonly library=signal<(number|null)[]>(this.resources.map(()=>null));
+  protected resourceIcon(page:Page){return this.entries.find(item=>item.label===page)?.icon;}
+  private pending(){
+    return !!document.querySelector('.page form.ng-dirty:not(.skip-form-guard), .page [data-unsaved]');
+  }
+  @HostListener('window:beforeunload',['$event'])
+  warnOnExit(event:BeforeUnloadEvent){
+    if(this.pending()){ event.preventDefault(); event.returnValue=true; }
+  }
+  private mayLeave(){
+    return !this.pending() || window.confirm('Discard unsaved changes or an unimported CSV preview?');
+  }
   private version=0;
   @HostListener('document:keydown.escape')
   hideMenu(){this.menu.set(false)}
   protected go(target:Page){
     this.menu.set(false);
     if(this.page()===target)return;
-    if(document.querySelector('.page form.ng-dirty') && !window.confirm('Leave this page? Unsaved form changes may be lost.'))return;
+    if(!this.mayLeave())return;
     this.page.set(target);
     if(target==='Overview')void this.access();
     window.scrollTo(0,0);
@@ -42,10 +58,12 @@ export class App {
   }
   private async counts(){
     const generation=++this.version;
-    const values=await Promise.all(['exam_catalogue','exam_questions','mock_tests'].map(async(table)=>{
+    const values=await Promise.all(this.resources.map(async(resource)=>{
+      const {table}=resource;
       try{
         let query=this.client!.from(table).select('id',{head:true,count:'exact'});
         if(table==='exam_questions')query=query.eq('archived',false);
+        if('published' in resource)query=query.eq('published',resource.published);
         const {error,count}=await query;
         return error?null:count;
       }catch{return null}
@@ -53,7 +71,7 @@ export class App {
     if(this.version===generation && this.stats())this.library.set(values);
   }
   private reset(){
-    this.version++;this.library.set([null,null,null]);
+    this.version++;this.library.set(this.resources.map(()=>null));
     this.stats.set(null);this.page.set('Overview');this.menu.set(false);
   }
   protected client?:SupabaseClient;
@@ -105,6 +123,9 @@ export class App {
       const result=await this.client?.auth.signOut({scope:'local'});
       if(result?.error) window.location.reload();
     }catch{window.location.reload();}
+  }
+  protected requestLogout(){
+    if(this.mayLeave())void this.logout();
   }
   protected async logout(){
     this.reset();

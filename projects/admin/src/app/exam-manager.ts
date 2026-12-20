@@ -34,6 +34,11 @@ export class ExamManager implements OnInit {
     this.subtitle=row?.subtitle??'';this.topics=row?.subjects.join(', ')??'';
     this.error.set('');this.notice.set('');this.editing.set(true);
   }
+  protected cancelEdit(dirty:boolean){
+    if(dirty && !window.confirm('Discard unsaved exam changes?'))return;
+    this.editing.set(false);
+    this.error.set('');
+  }
   protected async load(){
     this.loading.set(true);this.error.set('');
     try{

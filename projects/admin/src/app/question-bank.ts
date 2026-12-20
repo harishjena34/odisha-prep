@@ -1,5 +1,5 @@
-import {Component,OnInit,input,output,signal} from '@angular/core';
-import {FormsModule} from '@angular/forms';
+import {Component,OnInit,input,output,signal,viewChild} from '@angular/core';
+import {FormsModule,NgForm} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 import {fields,header,parseCSV,validate,type Item,type Saved} from './question-data';
 const blank=():Item=>({subject:'',chapter:'',language:'English',difficulty:'Medium',question:'',options:['','','',''],answer:'',explanation:''});
@@ -8,6 +8,13 @@ export class QuestionBank implements OnInit {
   readonly db=input.required<SupabaseClient>();
   readonly exam=input.required<{id:string;name:string;subjects:string[]}>();
   readonly back=output<void>();
+  readonly backLabel=input('Back to exams');
+  private readonly editor=viewChild<NgForm>('editor');
+  protected cancel(){
+    if(this.preview().length && !window.confirm('Discard this CSV preview without importing questions?'))return;
+    if(this.editor()?.dirty && !window.confirm('Discard unsaved question changes?'))return;
+    this.reset();
+  }
   protected readonly letters=['A','B','C','D'];
   protected readonly rows=signal<Saved[]>([]);
   protected readonly total=signal(0);
@@ -52,8 +59,9 @@ export class QuestionBank implements OnInit {
     a.download='question-template.csv';a.click();
   }
   protected async read(file?:File){
+    if(!file || this.busy())return;
+    if(this.preview().length && !window.confirm('Replace this CSV preview with a new file?'))return;
     this.preview.set([]);this.error.set('');
-    if(!file)return;
     this.busy.set(true);
     try{
       if(file.size>2_000_000)throw Error('Choose a CSV under 2 MB.');

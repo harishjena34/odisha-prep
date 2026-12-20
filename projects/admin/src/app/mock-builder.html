@@ -1,8 +1,11 @@
-<section>
+@if(inBank()){
+  <question-bank [exam]="exam()" [db]="db()" backLabel="Back to mock builder" (back)="returnFromBank()" />
+}
+<section [hidden]="inBank()" [attr.data-unsaved]="dirty() ? '' : null">
   <fieldset [disabled]="busy()">
     <div class="line"><h2>{{exam().name}} · Mock tests</h2>
       @if(mode()==='list'){<button class="alt" (click)="back.emit()">Back to exams</button>}
-      @else {<button class="alt" (click)="refresh()">{{mode()==='edit'?'Cancel':'Back to tests'}}</button>}
+      @else {<button class="alt" (click)="cancel()">{{mode()==='edit'?'Cancel':'Back to tests'}}</button>}
     </div>
     @if(mode()==='list'){
       <div class="line"><button (click)="open()">+ Create mock test</button><button class="alt" (click)="refresh()">Refresh tests</button></div>
@@ -20,14 +23,14 @@
       } @empty { @if(!busy()&&!error()){<p>No tests created yet.</p>} }
     } @else {
       @if(mode()==='edit'){
-        <form id="settings" class="grid" (ngSubmit)="save()" ngNativeValidate>
+        <form id="settings" class="grid skip-form-guard" (ngSubmit)="save()" ngNativeValidate>
           <label class="wide">Test name<input name="title" [(ngModel)]="title" required maxlength="120" placeholder="OTET Mock 01"></label>
           <label>Duration (minutes)<input type="number" required name="time" [(ngModel)]="minutes" min="1" max="360" step="1"></label>
           <label>Marks per correct answer<input type="number" required name="correct" [(ngModel)]="correct" min="0.01" max="100" step="0.01"></label>
           <label>Deduction per wrong answer<input type="number" required name="penalty" [(ngModel)]="penalty" min="0" max="100" step="0.01"></label>
         </form>
         <h3>Choose questions</h3>
-        <form class="line" (ngSubmit)="find()">
+        <form class="line skip-form-guard" (ngSubmit)="find()">
           <select aria-label="Filter subject" name="subject" [(ngModel)]="filter"><option value="">All subjects</option>
             @for(s of exam().subjects;track s){<option>{{s}}</option>}
           </select>
@@ -39,7 +42,20 @@
             <label class="pick"><input type="checkbox" [checked]="selected(q)" [disabled]="chosen().length>=300&&!selected(q)" (change)="toggle(q)">
               <span>{{q.question}}<br><small>{{q.subject}} · {{q.language}} · {{q.difficulty}}</small></span>
             </label>
-          } @empty {<p>No active questions match.</p>}
+          } @empty {
+            @if(!busy() && !error()){
+              @if(emptyBank()){
+                <div class="empty-bank">
+                  <strong>No active questions for {{exam().name}}</strong>
+                  <p>Add questions or import a CSV. Your mock settings will stay here while you work.</p>
+                  <button type="button" (click)="inBank.set(true)">Open Question Bank →</button>
+                </div>
+              } @else {
+                <p>No questions match these filters.</p>
+                <button type="button" class="alt" (click)="filter='';search='';find()">Clear filters</button>
+              }
+            }
+          }
         </div>
         @if(count>20){<div class="line"><button [disabled]="!page" (click)="find(page-1)">Previous</button>Page {{page+1}}<button [disabled]="20*(page+1)>=count" (click)="find(page+1)">Next</button></div>}
         @if(current){<p>Saving refreshes the selected questions from the current question bank. Remove any archived questions first.</p>}

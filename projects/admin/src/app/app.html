@@ -12,7 +12,7 @@
     }
    </nav>
    <div class="foot"><span>Administrator</span>
-    <button [disabled]="busy()" (click)="logout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m0-8h11m-4-4 4 4-4 4"/></svg>Sign out</button>
+    <button [disabled]="busy()" (click)="requestLogout()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4v16h6m0-8h11m-4-4 4 4-4 4"/></svg>Sign out</button>
    </div>
   </aside>
   <main class="page">
@@ -59,11 +59,11 @@
          </div>
         </section>
         <section class="box">
-         <h2>Content library</h2><p>Includes drafts. Archived questions excluded.</p>
-         @for(label of resources;track label;let i=$index){
-          <button class="resource" (click)="go(label)">
-           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="entries[i+2].icon"/></svg>
-           {{label}}<b>{{library()[i]??'—'}}</b><span>↗</span>
+         <h2>Content library</h2><p>Question totals exclude archived questions.</p>
+         @for(item of resources;track item.label;let i=$index){
+          <button class="resource" (click)="go(item.page)">
+           <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="resourceIcon(item.page)"/></svg>
+           {{item.label}}<b>{{library()[i]??'—'}}</b><span aria-hidden="true">→</span>
           </button>
          }
          @if(library().includes(null)){<p>— Count unavailable. Use Refresh to retry.</p>}

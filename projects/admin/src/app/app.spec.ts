@@ -4,7 +4,7 @@ import { App } from './app';
 import { supabaseConfig } from '../../../student/src/app/supabase.config';
 
 const api=vi.hoisted(()=>({
-  rpc:vi.fn(),
+  rpc:vi.fn(), from:vi.fn(),
   auth:{signInWithPassword:vi.fn(),signOut:vi.fn(),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}
 }));
 vi.mock('@supabase/supabase-js',()=>({createClient:()=>api}));
@@ -56,4 +56,16 @@ it('shows and hides the admin password without signing in',()=>{
   expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
   input.form!.reset(); f.detectChanges();
   expect(input.type).toBe('password');
+});
+
+it('counts active questions and separates published mocks from drafts',async()=>{
+  api.rpc.mockResolvedValueOnce({data:{profiles:0,active:0,suspended:0,opted_in:0,exams:[]}});
+  const eq=vi.fn((field:string,value:boolean)=>({count:field==='archived'?8:value?3:0}));
+  api.from.mockReturnValue({select:()=>({count:1,eq})});
+  const {el,f}=await submit();
+  await vi.waitFor(()=>{
+    f.detectChanges();
+    expect(Array.from(el.querySelectorAll('.resource b'),b=>b.textContent)).toEqual(['1','8','3','0']);
+  });
+  expect(eq.mock.calls).toEqual([['archived',false],['published',true],['published',false]]);
 });
