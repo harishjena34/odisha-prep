@@ -45,7 +45,7 @@
     </div>
    }
   }
- } @else {
+ } @else if(s.plans.length){
   <p>Request access for manual approval. No online charge or auto-renewal. Passes start on approval. Refresh to check your status.</p>
  }
  <div class="tiles">
@@ -68,7 +68,10 @@
    }
    @else {<button [disabled]="busy()" (click)="act('request',p.id,'Request '+p.title+' for ₹'+p.rupees+'? No money will be taken here.')">Request access</button>}
   </article>
- } @empty {<p>No plans listed yet.</p>}
+ } @empty {
+  @if(admin()){<p>No plans listed yet.</p>}
+  @else {<availability-notice kind="plans" />}
+ }
  </div>
  <h3>{{admin()?'Access requests':'My requests & access'}}</h3>
  @for(r of s.requests;track r.id){

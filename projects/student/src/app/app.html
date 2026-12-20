@@ -75,27 +75,32 @@
    <div class="kicker">{{current()?.category||'Practice library'}}</div>
    <h1>{{current()?.name||'Mock tests'}}</h1>
    @if(current();as e){<p>{{e.subtitle}}</p><div class="subjects">@for(s of e.subjects;track $index){<span>{{s}}</span>}</div>}
-   <div class="spread tools">
-    <div class="tabs">@for(a of levels;track a){<button [attr.aria-pressed]="access()===a" (click)="access.set(a)">{{a==='All'?'All tests':a}}</button>}</div>
-    <label class="search"><span class="sr-only">Search mock tests</span><input type="search" placeholder="Search mock tests" [value]="search()" (input)="search.set($any($event.target).value)"></label>
-   </div>
-   <div class="cards">
-    @for(t of papers();track t.id){
-     <article class="paper">
-      <div class="spread"><b>{{t.exam}}</b><span class="tag" [class.paid]="t.requires_access">{{t.requires_access?'Paid':'Free'}}</span></div>
-      <h3>{{t.title}}</h3>
-      <p>{{t.question_count}} questions · {{t.duration_minutes}} min · {{+(t.question_count*t.correct_points).toFixed(2)}} marks</p>
-      <p>+{{t.correct_points}} correct · {{t.penalty > 0 ? '−' + t.penalty + ' wrong' : 'No negative marking'}}</p>
-      <div class="bottom spread"><button class="cta" (click)="account.user()?practice.set(t):account.openLogin()">{{account.user()?'Open test':'Sign in to practise'}} →</button>
-       @if(t.requires_access){<a href="#plans">View plans</a>}
-      </div>
-     </article>
-    } @empty {
-     @if(catalogue.status()==='ready'&&catalogue.exams().length){
-      <div class="empty">No tests match this selection. <a href="#tests" (click)="search.set('');access.set('All')">See all mock tests →</a></div>
+   @if(catalogue.status()==='ready' && !hasTests()){
+    <availability-notice [kind]="examId() && !current() ? 'missing' : 'tests'"
+      [exam]="current()?.name || ''" [otherTests]="anyTests()" />
+   } @else if(hasTests()){
+    <div class="spread tools">
+     <div class="tabs">@for(a of levels;track a){<button [attr.aria-pressed]="access()===a" (click)="access.set(a)">{{a==='All'?'All tests':a}}</button>}</div>
+     <label class="search"><span class="sr-only">Search mock tests</span><input type="search" placeholder="Search mock tests" [value]="search()" (input)="search.set($any($event.target).value)"></label>
+    </div>
+    <div class="cards">
+     @for(t of papers();track t.id){
+      <article class="paper">
+       <div class="spread"><b>{{t.exam}}</b><span class="tag" [class.paid]="t.requires_access">{{t.requires_access?'Paid':'Free'}}</span></div>
+       <h3>{{t.title}}</h3>
+       <p>{{t.question_count}} questions · {{t.duration_minutes}} min · {{+(t.question_count*t.correct_points).toFixed(2)}} marks</p>
+       <p>+{{t.correct_points}} correct · {{t.penalty > 0 ? '−' + t.penalty + ' wrong' : 'No negative marking'}}</p>
+       <div class="bottom spread"><button class="cta" (click)="account.user()?practice.set(t):account.openLogin()">{{account.user()?'Open test':'Sign in to practise'}} →</button>
+        @if(t.requires_access){<a href="#plans">View plans</a>}
+       </div>
+      </article>
+     } @empty {
+      @if(hasTests()){
+       <div class="empty">No tests match this selection. <button type="button" (click)="search.set('');access.set('All')">Clear filters</button></div>
+      }
      }
-    }
-   </div>
+    </div>
+   }
   }
  </section>
 }
@@ -103,7 +108,7 @@
  <div class="shell reload">
   @if(catalogue.status()==='loading'){<p role="status">Loading exams…</p>}
   @else if(catalogue.status()==='failed'){<p role="alert">Could not load exams. Check your connection and try again.</p>}
-  @else if(!catalogue.exams().length){<p>No exams published yet.</p>}
+  @else if(page()==='home' && !catalogue.exams().length){<p>No exams published yet.</p>}
   <button [disabled]="catalogue.status()==='loading'" (click)="catalogue.load()">↻ Refresh exams</button>
  </div>
 }

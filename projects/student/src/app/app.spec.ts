@@ -92,3 +92,38 @@ describe('Public policies and support', () => {
     }
   });
 });
+
+it('separates unpublished tests, missing exams and filtered results', async () => {
+  const { Catalogue } = await import('./catalogue');
+  const f = TestBed.createComponent(App);
+  const app = f.componentInstance;
+  const root = f.nativeElement as HTMLElement;
+  const catalogue = TestBed.inject(Catalogue);
+  app.route.set('#tests');
+  catalogue.status.set('ready');
+  f.detectChanges();
+  expect(root.textContent).toContain('Mock tests coming soon');
+  expect(root.querySelector('.tools, .empty')).toBeNull();
+  app.route.set('#tests/ot');
+  f.detectChanges();
+  expect(root.textContent).toContain('Exam unavailable');
+  const exam = {id:'ot', name:'OTET', category:'Teaching' as const, color:'green', subtitle:'', subjects:[], mock_tests:[]};
+  const paper = {id:'a',title:'Paper',duration_minutes:10,correct_points:1,question_count:10,penalty:0,requires_access:false};
+  catalogue.exams.set([exam,{...exam,id:'b',name:'OSSTET',mock_tests:[paper]}]);
+  f.detectChanges();
+  expect(root.querySelector('availability-notice a')?.getAttribute('href')).toBe('#tests');
+  catalogue.exams.set([{...exam,mock_tests:[paper]}]);
+  app.access.set('Paid');
+  app.search.set('other');
+  f.detectChanges();
+  expect(root.querySelector('availability-notice')).toBeNull();
+  root.querySelector<HTMLButtonElement>('.empty button')!.click();
+  f.detectChanges();
+  expect(app.route()).toBe('#tests/ot');
+  expect(root.querySelector('.paper')).toBeTruthy();
+  catalogue.status.set('failed');
+  catalogue.exams.set([]);
+  f.detectChanges();
+  expect(root.querySelector('availability-notice')).toBeNull();
+  expect(root.querySelector('.reload [role=alert]')).toBeTruthy();
+});

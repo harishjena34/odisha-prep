@@ -24,7 +24,7 @@
           <button (click)="login.emit()">Sign in to request access →</button>
         </article>
       } @empty {
-        <p>No plans available yet. <a href="#tests">Browse mock tests →</a></p>
+        <availability-notice kind="plans" />
       }
     </div>
   }

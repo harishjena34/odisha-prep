@@ -1,3 +1,4 @@
+import { AvailabilityNotice } from './availability';
 import { Component, DestroyRef, inject, output, signal } from '@angular/core';
 import { supabaseConfig } from './supabase.config';
 
@@ -10,6 +11,7 @@ interface Offer {
 
 @Component({
   selector: 'public-pricing',
+  imports: [AvailabilityNotice],
   templateUrl: './public-pricing.html',
   styleUrl: './public-pricing.css',
 })

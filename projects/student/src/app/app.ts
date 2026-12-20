@@ -1,3 +1,4 @@
+import { AvailabilityNotice } from './availability';
 import {PublicPricing} from './public-pricing';
 import {pages} from './support';
 import {SupportPageView} from './support-page';
@@ -11,7 +12,7 @@ import { Catalogue, type Category } from './catalogue';
 
 @Component({
   selector: 'app-root',
-  imports: [Account, Practice, Plans, SiteFooter, SupportPageView, PublicPricing],
+  imports: [AvailabilityNotice, Account, Practice, Plans, SiteFooter, SupportPageView, PublicPricing],
   templateUrl: './app.html',
   styleUrls: ['./app.css', './catalogue-and-responsive.css'],
 })
@@ -25,6 +26,8 @@ export class App {
   readonly levels = ['All','Free','Paid'] as const;
   readonly groups = ['All','Teaching','Government'] as const;
   readonly search = signal('');
+  readonly anyTests = computed(() => this.catalogue.exams().some(e => e.mock_tests.length > 0));
+  readonly hasTests = computed(() => this.examId() ? !!this.current()?.mock_tests.length : this.anyTests());
   readonly papers = computed(()=>{
     const q=this.search().trim().toLowerCase();
     return this.catalogue.exams().flatMap(e=>e.mock_tests.map(t=>({...t,exam:e.name,examId:e.id,category:e.category})))
