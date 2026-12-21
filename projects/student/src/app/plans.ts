@@ -72,20 +72,22 @@ export class Plans implements OnInit {
        const proof=await openTest(result);
        if(!proof){
          this.note.set('Checkout closed. Use Check Razorpay if you attempted a test payment.');
-         return;
-       }
-       result=await call('verify',proof);
+         result={state:'dismissed'};
+       }else result=await call('verify',proof);
      }
      paid=result.state==='paid';
-     this.note.set(result.state==='missing'?'No open Razorpay test order.':
+     if(result.state!=='dismissed')this.note.set(result.state==='missing'?'No open Razorpay test order.':
        'Payment unconfirmed. Use Check Razorpay again shortly.');
    }catch{
      this.note.set('Razorpay check failed. Refresh plans and use Check Razorpay before retrying.');
    }finally{this.busy.set(false)}
-   if(paid){
-     await this.act();
-     if(!this.note())this.note.set('Razorpay test payment verified. No real money taken.');
-   }
+   // A webhook can finish before checkout returns, leaving no open order.
+   const notice=this.note();
+   await this.act();
+   if(this.note())return;
+   const active=this.store()?.requests.some(r=>r.plan===p.id && r.state==='active');
+   this.note.set(paid?'Razorpay test payment verified. No real money taken.':
+     active?'Access is already active for this plan.':notice);
  }
  status(p:Plan){
    return this.store()?.requests.find(r=>(r.plan===p.id || (p.months && r.months)) && ['pending','active'].includes(r.state))?.state;

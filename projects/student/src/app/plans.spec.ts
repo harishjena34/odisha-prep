@@ -34,7 +34,7 @@ describe('Access requests',()=>{
 });
 
 describe('Razorpay checkout',()=>{
- async function render(tester:boolean){
+ async function render(tester:boolean,state='paid'){
   const fixture=TestBed.createComponent(Plans);
   const item={id:'p',title:'OTET',rupees:10,months:0,tests:['t'],visible:true};
   let paid=false;
@@ -43,7 +43,7 @@ describe('Razorpay checkout',()=>{
    rpc:async(name:string)=>({data:name==='exam_can_manage'?tester:
     {plans:[item],tests:[],requests:paid?[{...item,plan:'p',state:'active'}]:[]}}),
    functions:{invoke:async(name:string,args:{body:unknown})=>{
-     calls.push([name,args.body]);paid=true;return {data:{state:'paid'}};
+     calls.push([name,args.body]);paid=true;return {data:{state}};
    }}
   });
   fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
@@ -66,5 +66,13 @@ describe('Razorpay checkout',()=>{
   fixture.detectChanges();
   expect(calls).toEqual([['razorpay-test',{plan:'p',action:'check'}]]);
   expect(fixture.nativeElement.textContent).toContain('Series · active');
+ });
+ it('refreshes access when the webhook settled the open order first',async()=>{
+  const {fixture,calls,item}=await render(true,'missing');
+  await fixture.componentInstance.razorpay(item,'check');
+  fixture.detectChanges();
+  expect(calls.length).toBe(1);
+  expect(fixture.nativeElement.textContent).toContain('Series · active');
+  expect(fixture.nativeElement.textContent).not.toContain('No open Razorpay');
  });
 });
