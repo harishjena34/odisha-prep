@@ -1,3 +1,4 @@
+import {ContentActions} from '../../../student/src/app/content-actions';
 import { MockBuilder } from './mock-builder';
 import { QuestionBank } from './question-bank';
 import {Component, input, signal, OnInit, computed} from '@angular/core';
@@ -5,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
 interface Exam {
+  archived_at?:string|null;
   id:string; name:string; category:string; subtitle:string; subjects:string[]; published:boolean;
 }
 @Component({
@@ -17,7 +19,7 @@ export class ExamManager implements OnInit {
   protected readonly term=signal('');
   protected readonly visible=computed(()=>{
     const q=this.term().trim().toLowerCase();
-    return this.rows().filter(e=>[e.name,e.category,...e.subjects].join(' ').toLowerCase().includes(q));
+    return this.rows().filter(e=>!!e.archived_at===(this.view()==='Exams' && this.actions.archived()) && [e.name,e.category,...e.subjects].join(' ').toLowerCase().includes(q));
   });
   protected tests=signal<Exam|null>(null);
   protected bank=signal<Exam|null>(null);
@@ -28,6 +30,7 @@ export class ExamManager implements OnInit {
   protected editing=signal(false);
   protected current:Exam|null=null;
   protected name=''; protected category='Teaching'; protected subtitle=''; protected topics='';
+  readonly actions=new ContentActions('exam',this.db,this.loading,()=>this.load());
   ngOnInit(){void this.load();}
   protected edit(row?:Exam) {
     this.current=row??null;this.name=row?.name??'';this.category=row?.category??'Teaching';
@@ -45,6 +48,8 @@ export class ExamManager implements OnInit {
       const {data,error}=await this.db().from('exam_catalogue').select('*').order('name');
       if(error)throw error;
       this.rows.set(data??[]);
+      const archived=this.rows().filter(e=>e.archived_at).map(e=>e.id);
+      if(archived.length)await this.actions.check(archived);
     }catch{this.rows.set([]);this.error.set('Could not load exams. Check the connection and Step 5 SQL setup.');}
     finally{this.loading.set(false);}
   }
@@ -62,7 +67,7 @@ export class ExamManager implements OnInit {
       const request=toggle ? table.update({published:!toggle.published}).eq('id',toggle.id).eq('published',toggle.published) :
         this.current ? table.update(fields).eq('id',this.current.id) : table.insert(fields);
       const {error}=await request.select('id').single();
-      if(error){this.error.set(error.code==='23505'?'This exam name already exists.':'Could not save. Check admin access or refresh and retry.');return;}
+      if(error){this.error.set(error.code==='P0001'?error.message:error.code==='23505'?'This exam name already exists.':'Could not save. Check admin access or refresh and retry.');return;}
       this.editing.set(false);
       this.notice.set(toggle ? (toggle.published?'Exam unpublished.':'Exam published. Refresh the student portal to see it.') : this.current?'Changes saved.':'Draft saved. Select Publish when ready.');
       await this.load();

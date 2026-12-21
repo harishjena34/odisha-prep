@@ -92,3 +92,17 @@ describe('Razorpay checkout',()=>{
   expect(fixture.nativeElement.textContent).not.toContain('Series · active');
  });
 });
+
+it('lets a student open retained tests without showing admin controls',async()=>{
+ const f=TestBed.createComponent(Plans);
+ const paper={id:'old',title:'Previously purchased mock',duration_minutes:15,question_count:5,correct_points:1,penalty:0};
+ f.componentRef.setInput('db',{rpc:async(name:string)=>({data:name==='exam_can_manage'?false:{plans:[],tests:[],requests:[],retained:[paper]}})});
+ let opened='';
+ f.componentInstance.openTest.subscribe(t=>opened=t.id);
+ f.detectChanges();await f.whenStable();f.detectChanges();
+ const root=f.nativeElement as HTMLElement;
+ expect(root.textContent).toContain(paper.title);
+ expect(root.textContent).not.toContain('Delete');
+ Array.from(root.querySelectorAll('button')).find(b=>b.textContent.trim()==='Open test')!.click();
+ expect(opened).toBe(paper.id);
+});

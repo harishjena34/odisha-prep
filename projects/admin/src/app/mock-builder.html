@@ -8,19 +8,24 @@
       @else {<button class="alt" (click)="cancel()">{{mode()==='edit'?'Cancel':'Back to tests'}}</button>}
     </div>
     @if(mode()==='list'){
-      <div class="line"><button (click)="open()">+ Create mock test</button><button class="alt" (click)="refresh()">Refresh tests</button></div>
+      <div class="line"><button (click)="open()">+ Create mock test</button><button class="alt" (click)="refresh()">Refresh tests</button><button class="alt" [disabled]="busy()" (click)="actions.archived.set(!actions.archived())">{{actions.archived()?'View active':'View archived'}}</button></div>
       @if(!exam().published){<p>Publish the exam before publishing any tests.</p>}
-      @for(t of tests();track t.id){
+      @for(t of listed();track t.id){
         <article>
-          <small>{{t.published?'Published':'Draft'}}</small>
+          <small>{{t.archived_at?'Archived':t.published?'Published':'Draft'}}</small>
           <h3>{{t.title}}</h3>
           <p>{{t.question_count}} questions · {{t.duration_minutes}} min · +{{t.correct_points}} correct · −{{t.penalty}} wrong</p>
           <div class="line"><button (click)="open(t,true)">Preview</button>
-            @if(t.published){<button class="alt" (click)="publish(t)">Unpublish</button>}
-            @else{<button class="alt" (click)="open(t)">Edit draft</button>}
+            <button class="alt" [disabled]="busy()" (click)="actions.change(t.archived_at?'restore':'archive',[t.id],t.title)">{{t.archived_at?'Restore':'Archive'}}</button>
+        @if(t.archived_at){
+          <button class="danger" [disabled]="busy() || !!actions.reason(t.id)" (click)="actions.change('delete',[t.id],t.title)">Delete</button>
+          @if(actions.reason(t.id);as reason){<small>Delete blocked · {{reason}}</small>}
+        }
+            @if(!t.archived_at){@if(t.published){<button class="alt" (click)="publish(t)">Unpublish</button>}
+            @else{<button class="alt" (click)="open(t)">Edit draft</button>}}
           </div>
         </article>
-      } @empty { @if(!busy()&&!error()){<p>No tests created yet.</p>} }
+      } @empty { @if(!busy()&&!error()){<p>No {{actions.archived()?'archived':'active'}} tests.</p>} }
     } @else {
       @if(mode()==='edit'){
         <form id="settings" class="grid skip-form-guard" (ngSubmit)="save()" ngNativeValidate>
@@ -75,7 +80,7 @@
         </article>
       }
       @if(mode()==='edit'){<button type="submit" form="settings" [disabled]="!chosen().length">Save draft</button>}
-      @else if(current && !current.published){<button [disabled]="!exam().published" (click)="publish(current)">Publish test</button>}
+      @else if(current && !current.archived_at && !current.published){<button [disabled]="!exam().published" (click)="publish(current)">Publish test</button>}
     }
   </fieldset>
   @if(busy()){<p role="status">Loading…</p>}

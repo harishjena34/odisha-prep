@@ -62,3 +62,25 @@ it('previews 100 UTF-8 questions and writes only after confirmation', async () =
   expect(batch[99]).toMatchObject({exam_id: 'exam1', question: 'ପ୍ରଶ୍ନ 100, 1+1?', answer: 'B'});
   expect(root.textContent).toContain('100 question(s) added.');
 });
+
+it('selects only unused archived questions for permanent deletion',async()=>{
+ const data=[{id:'used',question:'Used',options:[]},{id:'free',question:'Unused',options:[]}];
+ const table={select(){return this;},eq(){return this;},order(){return this;},range:async()=>({data,count:2})};
+ const rpc=vi.fn(async (_:string,x:any)=>({data:x.p_action==='check'?{used:'In use'}:{changed:1}}));
+ const f=TestBed.createComponent(QuestionBank);
+ f.componentRef.setInput('db',{from:()=>table,rpc});
+ f.componentRef.setInput('exam',{id:'otet',name:'OTET',subjects:['Math']});
+ const root=f.nativeElement as HTMLElement;
+ const click=(text:string)=>Array.from(root.querySelectorAll('button')).find(b=>b.textContent.includes(text))!.click();
+ f.detectChanges();await f.whenStable();f.detectChanges();
+ click('View archived');
+ await vi.waitFor(()=>{f.detectChanges();expect(root.textContent).toContain('In use');});
+ click('Select unused');f.detectChanges();
+ expect(root.textContent).toContain('Delete selected (1)');
+ const confirm=vi.spyOn(window,'confirm').mockReturnValue(true);
+ try{
+  click('Delete selected');
+  expect(rpc).toHaveBeenCalledWith('manage_content',{p_kind:'question',p_action:'delete',p_ids:['free']});
+  await vi.waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
+ }finally{confirm.mockRestore();}
+});

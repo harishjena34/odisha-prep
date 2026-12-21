@@ -36,14 +36,27 @@
  } @else if(s.plans.length){
   <p>Request access for manual approval. No online charge or auto-renewal. Passes start on approval. Refresh to check your status.</p>
  }
+ @if(admin()){<button class="alt" [disabled]="busy()" (click)="actions.archived.set(!actions.archived())">{{actions.archived()?'View active':'View archived'}}</button>}
+ @else if(s.retained?.length){
+  <h3>Your archived tests</h3>
+  <p>Open a test with your existing access or finish an attempt in progress.</p>
+  @for(test of s.retained;track test.id){
+    <div class="line row"><b>{{test.title}}</b><button (click)="openTest.emit(test)">Open test</button></div>
+  }
+ }
  <div class="tiles">
- @for(p of s.plans;track p.id){
+ @for(p of listed(s);track p.id){
   <article><strong>{{p.months?'ALL-TEST PASS':'TEST SERIES'}} · ₹{{p.rupees}}</strong>
    <h3>{{p.title}}</h3>
    @if(p.months){<p>{{p.months}} month{{p.months===1?'':'s'}} · All current and new paid tests</p>}
    @else{<p>{{p.tests.length}} selected · No expiry</p><small>{{names(p.tests)}}</small>}
    @if(admin()){
-    <button [disabled]="busy()" (click)="act(p.visible?'hide':'show',p.id)">{{p.visible?'Hide plan':'Publish'}}</button>
+    <div class="row"><button class="alt" [disabled]="busy()" (click)="actions.change(p.archived_at?'restore':'archive',[p.id],p.title)">{{p.archived_at?'Restore':'Archive'}}</button>
+        @if(p.archived_at){
+          <button class="danger" [disabled]="busy() || !!actions.reason(p.id)" (click)="actions.change('delete',[p.id],p.title)">Delete</button>
+          @if(actions.reason(p.id);as reason){<small>Delete blocked · {{reason}}</small>}
+        }
+    @if(!p.archived_at){<button [disabled]="busy()" (click)="act(p.visible?'hide':'show',p.id)">{{p.visible?'Hide plan':'Publish'}}</button>}</div>
    } @else if(status(p);as state){<strong>{{p.months?'Pass':'Series'}} · {{state}}</strong>}
    @else if(sandbox()){
     <div class="row">
@@ -59,7 +72,7 @@
    @else {<button [disabled]="busy()" (click)="act('request',p.id,'Request '+p.title+' for ₹'+p.rupees+'? No money will be taken here.')">Request access</button>}
   </article>
  } @empty {
-  @if(admin()){<p>No plans listed yet.</p>}
+  @if(admin()){<p>No {{actions.archived()?'archived':'active'}} plans.</p>}
   @else {<availability-notice kind="plans" />}
  }
  </div>

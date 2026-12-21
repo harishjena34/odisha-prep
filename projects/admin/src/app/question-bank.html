@@ -12,10 +12,10 @@
       <button class="alt" (click)="archived=!archived;reset();load()">{{archived?'View active':'View archived'}}</button>
     </div>
     <form class="line skip-form-guard" (ngSubmit)="note.set('');load()">
-      <select aria-label="Subject" name="subject" [(ngModel)]="filter"><option value="">All subjects</option>
+      <select aria-label="Subject" name="subject" [(ngModel)]="filter" (ngModelChange)="selected.clear()"><option value="">All subjects</option>
         @for(s of exam().subjects;track s){<option>{{s}}</option>}
       </select>
-      <input name="search" [(ngModel)]="search" type="search" placeholder="Search question text" aria-label="Question text">
+      <input name="search" [(ngModel)]="search" (ngModelChange)="selected.clear()" type="search" placeholder="Search question text" aria-label="Question text">
       <button>Search</button>
     </form>
   } @else if(mode()==='form'){
@@ -54,15 +54,28 @@
   @if(note()){<p role="status">{{note()}}</p>}
   @if(mode()==='list'&&!busy()){
     <p>{{total()}} {{archived?'archived':'active'}} questions</p>
+    @if(rows().length){
+      <div class="line">
+        <button class="alt" (click)="selectAll()">{{archived?'Select unused on this page':'Select this page'}}</button>
+        <button class="alt" [disabled]="!selected.size" (click)="selected.clear()">Clear selection</button>
+        <button [class.danger]="archived" [disabled]="!selected.size" (click)="changeSelected()">{{archived?'Delete':'Archive'}} selected ({{selected.size}})</button>
+      </div>
+    }
     @for(q of rows();track q.id){
       <article>
+          <label><input type="checkbox" #pick [disabled]="archived && !!actions.reason(q.id)" [checked]="selected.has(q.id)"
+            (change)="pick.checked?selected.add(q.id):selected.delete(q.id)"> Select</label>
         <small>{{q.subject}} · {{q.chapter || 'No chapter'}} · {{q.language}} · {{q.difficulty}}</small>
         <h3>{{q.question}}</h3>
         <details><summary>Answer & explanation</summary>
         @for(opt of q.options;track $index;let i=$index){<p [class.correct]="q.answer===letters[i]">{{letters[i]}}. {{opt}} {{q.answer===letters[i]?'✓':''}}</p>}
         <p>{{q.explanation}}</p></details>
         <div class="line">@if(!archived){<button class="alt" (click)="edit(q)">Edit</button>}
-        <button class="alt" (click)="save(q)">{{archived?'Restore':'Archive'}}</button></div>
+        <button class="alt" (click)="save(q)">{{archived?'Restore':'Archive'}}</button>
+        @if(archived){
+          <button class="danger" [disabled]="!!actions.reason(q.id)" (click)="actions.change('delete',[q.id],q.question.slice(0,100))">Delete</button>
+          @if(actions.reason(q.id);as reason){<small>Delete blocked · {{reason}}</small>}
+        }</div>
       </article>
     }
     @if(total()>20){<div class="line"><button [disabled]="page===0" (click)="load(page-1)">Previous</button>

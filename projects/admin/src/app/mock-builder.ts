@@ -1,3 +1,4 @@
+import {ContentActions} from '../../../student/src/app/content-actions';
 import {Component,input,output,signal,OnInit} from '@angular/core';
 import {QuestionBank} from './question-bank';
 import {FormsModule} from '@angular/forms';
@@ -5,6 +6,7 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 import type {Saved} from './question-data';
 
 interface Test {
+  archived_at?:string|null;
   id:string; title:string; duration_minutes:number; correct_points:number;
   penalty:number; published:boolean; revision:number; question_count:number;
 }
@@ -39,6 +41,7 @@ export class MockBuilder implements OnInit {
   protected filter='';protected search='';protected page=0;protected count=0;
   protected current?:Test;
   protected letters=['A','B','C','D'];
+  readonly actions=new ContentActions('mock',this.db,this.busy,()=>this.run(()=>this.list()));
   ngOnInit(){void this.run(()=>this.list());}
   protected async run(task:()=>Promise<void>){
     if(this.busy())return;
@@ -55,7 +58,9 @@ export class MockBuilder implements OnInit {
     const {data,error}=await this.db().from('mock_tests').select('*').eq('exam_id',this.exam().id).order('created_at',{ascending:false});
     if(error)throw error;
     this.tests.set(data??[]);
+    await this.actions.check(this.tests().filter(t=>t.archived_at).map(t=>t.id));
   }
+  protected listed(){return this.tests().filter(t=>!!t.archived_at===this.actions.archived());}
   protected open(test?:Test,preview=false){void this.run(async()=>{
     this.current=test;this.title=test?.title??'';this.minutes=test?.duration_minutes??5;
     this.correct=test?.correct_points??1;this.penalty=test?.penalty??0;

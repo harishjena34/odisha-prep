@@ -1,16 +1,18 @@
+import type {TestInfo} from './practice';
+import {ContentActions} from './content-actions';
 import { AvailabilityNotice } from './availability';
 import {PaymentHistory} from './payment-history';
-import {Component,input,signal,OnInit,PendingTasks,inject} from '@angular/core';
+import {Component,output,input,signal,OnInit,PendingTasks,inject} from '@angular/core';
 import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
 interface Paper {id:string;title:string;live:boolean;paid:boolean}
-interface Plan {id:string;title:string;rupees:number;months:number;tests:string[];visible:boolean}
+interface Plan {archived_at?:string|null;id:string;title:string;rupees:number;months:number;tests:string[];visible:boolean}
 interface Access extends Omit<Plan,'visible'> {
   plan:string;student:string;name:string;requested:string;expires:string|null;state:string;
 }
-interface Store {tests:Paper[];plans:Plan[];requests:Access[]}
+interface Store {retained?:TestInfo[];tests:Paper[];plans:Plan[];requests:Access[]}
 
 @Component({
  selector:'exam-plans', imports:[AvailabilityNotice,FormsModule,DatePipe,PaymentHistory],templateUrl:'./plans.html',
@@ -23,6 +25,7 @@ interface Store {tests:Paper[];plans:Plan[];requests:Access[]}
  summary,button{cursor:pointer;font-weight:700}
  input,select,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #adc9bf;max-width:100%;box-sizing:border-box}
  button{background:#116955;color:white;font-weight:600;border:none}
+ button.danger{background:#ffedeb;color:#962c26}button.danger:disabled{cursor:not-allowed}
  button.alt{color:#105c4d;background:#e0f1ec}
  button:disabled{opacity:.6;cursor:default}
  label,small{display:block;margin:9px 0}
@@ -33,6 +36,8 @@ interface Store {tests:Paper[];plans:Plan[];requests:Access[]}
 export class Plans implements OnInit {
  readonly db=input.required<SupabaseClient>();
  readonly admin=input(false);
+ readonly openTest=output<TestInfo>();
+ listed(data:Store){return data.plans.filter(p=>!!p.archived_at===this.actions.archived());}
  readonly store=signal<Store|null>(null);
  readonly busy=signal(false);
  readonly note=signal('');
@@ -43,7 +48,8 @@ export class Plans implements OnInit {
  private readonly tasks=inject(PendingTasks);
  readonly checking=signal('');
  readonly outcomes=signal<Record<string,string>>({});
- ngOnInit(){
+ readonly actions=new ContentActions('plan',this.db,this.busy,()=>this.act());
+  ngOnInit(){
    this.tasks.run(()=>this.init());
  }
  private async init(){
@@ -105,6 +111,7 @@ export class Plans implements OnInit {
      const {data,error}=await this.db().rpc('plan_action',{p_action:action,p_id:id??null,...args});
      if(error){this.note.set(error.code==='P0001'?error.message:'Check your sign-in and Step 11 database setup. Refresh and try again.');return}
      this.verifiedId.set(null); this.store.set(data);
+     if(this.admin())await this.actions.check((data as Store).plans.filter(p=>p.archived_at).map(p=>p.id));
      if(action==='create'){this.title='';this.price=null;this.chosen.clear();this.note.set('Draft saved. Select Publish to list it.')}
      else if(action==='request')this.note.set('Request sent for manual review. No payment taken.');
      else if(!['manage','browse'].includes(action))this.note.set('Saved.');

@@ -98,7 +98,7 @@
    <p>A series unlocks selected tests. A pass covers all paid tests for a fixed period.</p>
    @if(account.user() && account.client){
     @for(person of [account.user()];track person?.id){
-     @defer(on immediate){<exam-plans [db]="account.client" />}
+     @defer(on immediate){<exam-plans [db]="account.client" (openTest)="practice.set($event)" />}
      @loading{<p>Loading plans…</p>} @error{<p>Refresh to load plans.</p>}
     }
    }@else{

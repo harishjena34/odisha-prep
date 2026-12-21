@@ -14,3 +14,5 @@ input.find{max-width:100%;width:min(380px,100%);margin:0}
 .exam p{margin-bottom:0}
 .exam{padding:20px 0 4px;gap:16px}
 small{color:#49675d}
+button.danger{background:#ffedeb;color:#962c26}button.danger:disabled{cursor:not-allowed}
+button.alt{background:#edf5f1;color:#15564a}

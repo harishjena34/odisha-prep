@@ -16,3 +16,5 @@ article{border-top:1px solid #e1eae6;padding:14px 0}
 .preview details{padding:8px;border-bottom:1px solid #dce8e0}
 p[role=alert]{color:#98271d}p[role=status]{background:#edf5f1;padding:10px}
 @media(max-width:620px){.grid{grid-template-columns:1fr}.line input,.line select{width:100%}}
+button.danger{background:#ffedeb;color:#962c26}button.danger:disabled{cursor:not-allowed}
+label input[type=checkbox]{display:inline;width:auto;margin:0 4px 0 0;accent-color:#116e5c}

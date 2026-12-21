@@ -1,3 +1,4 @@
+import {ContentActions} from '../../../student/src/app/content-actions';
 import {Component,OnInit,input,output,signal,viewChild} from '@angular/core';
 import {FormsModule,NgForm} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
@@ -25,13 +26,21 @@ export class QuestionBank implements OnInit {
   protected preview=signal<Item[]>([]);
   protected page=0;
   protected archived=false;
+  protected selected=new Set<string>();
+  protected selectAll(){
+    this.selected=new Set(this.rows().filter(q=>!this.archived || !this.actions.reason(q.id)).map(q=>q.id));
+  }
+  protected changeSelected(){
+    return this.actions.change(this.archived?'delete':'archive',[...this.selected],this.selected.size+' selected questions from '+this.exam().name);
+  }
   protected filter='';
   protected search='';
   protected draft=blank();
   protected original?:Saved;
+  readonly actions=new ContentActions('question',this.db,this.busy,()=>this.load());
   ngOnInit(){ void this.load(); }
   protected reset(){
-    this.error.set('');this.note.set('');this.preview.set([]);this.mode.set('list');
+    this.selected.clear();this.error.set('');this.note.set('');this.preview.set([]);this.mode.set('list');
   }
   protected edit(row?:Saved){
     this.reset();this.original=row;
@@ -42,14 +51,16 @@ export class QuestionBank implements OnInit {
     this.mode.set('form');
   }
   protected async load(page=0){
-    this.page=page;this.busy.set(true);this.error.set('');this.rows.set([]);this.total.set(0);
+    this.selected.clear();this.page=page;this.busy.set(true);this.error.set('');this.rows.set([]);this.total.set(0);
     try{
       let req=this.db().from('exam_questions').select('*',{count:'exact'}).eq('exam_id',this.exam().id).eq('archived',this.archived);
       if(this.filter)req=req.eq('subject',this.filter);
       if(this.search.trim())req=req.ilike('question','%'+this.search.trim()+'%');
       const {data,count,error}=await req.order('created_at',{ascending:false}).order('id').range(page*20,page*20+19);
       if(error)throw error;
-      this.rows.set(data??[]);this.total.set(count??0);
+      this.rows.set(data??[]);
+      if(this.archived)await this.actions.check(this.rows().map(q=>q.id));
+      this.total.set(count??0);
     }catch{this.error.set('Could not load questions. Check your connection, admin access and Step 6 SQL.');}
     finally{this.busy.set(false);}
   }

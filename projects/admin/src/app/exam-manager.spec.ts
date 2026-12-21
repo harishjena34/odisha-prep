@@ -37,3 +37,24 @@ it('keeps edits if discard is declined and closes after confirmation',async()=>{
    expect(confirm).toHaveBeenCalledTimes(2);
  }finally{confirm.mockRestore();}
 });
+
+it('keeps linked exams protected and asks before deleting an unused archive',async()=>{
+ const rows=['used','unused'].map(id=>({id,name:id,category:'Teaching',subjects:[],archived_at:'2026-01-01'}));
+ const rpc=vi.fn(async (_name:string,args:any)=>({data:args.p_action==='check'?{used:'Linked questions.'}:{changed:1}}));
+ const f=TestBed.createComponent(ExamManager);
+ f.componentRef.setInput('db',{from:()=>({select:()=>({order:async()=>({data:rows})})}),rpc});
+ const root=f.nativeElement as HTMLElement;
+ f.detectChanges();await vi.waitFor(()=>{f.detectChanges();expect(root.querySelector<HTMLButtonElement>('.alt')?.disabled).toBe(false);});
+ expect(root.querySelector('.exam')).toBeNull();
+ root.querySelector<HTMLButtonElement>('.alt')!.click();f.detectChanges();
+ const buttons=root.querySelectorAll<HTMLButtonElement>('.danger');
+ expect(buttons[0].disabled).toBe(true);
+ expect(root.textContent).toContain('Linked questions.');
+ const confirm=vi.spyOn(window,'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+ try{
+  buttons[1].click();expect(rpc).toHaveBeenCalledTimes(1);
+  buttons[1].click();
+  expect(rpc).toHaveBeenCalledWith('manage_content',{p_action:'delete',p_kind:'exam',p_ids:['unused']});
+  await vi.waitFor(()=>expect(rpc).toHaveBeenCalledTimes(3));
+ }finally{confirm.mockRestore();}
+});
