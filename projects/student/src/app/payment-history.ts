@@ -5,11 +5,11 @@ import type {SupabaseClient} from '@supabase/supabase-js';
 
 interface Order {
  id:string; payment:string|null; name:string|null; student:string|null; title:string; months:number;
- amount:number; state:'paid'|'open'; created:string; verified:string|null;
+ amount:number; state:'paid'|'open'|'pending'|'failed'; failures:number; created:string; verified:string|null;
 
 }
 interface Report {
- total:number; gross:number; paid:number; open:number; items:Order[];
+ total:number; gross:number; paid:number; open:number; failed:number; pending:number; items:Order[];
 }
 @Component({
  selector:'payment-history',imports:[FormsModule,DatePipe,DecimalPipe],

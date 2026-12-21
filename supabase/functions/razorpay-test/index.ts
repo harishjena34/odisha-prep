@@ -137,6 +137,24 @@ Deno.serve(async (req: Request) => {
       row.state !== "open" || row.amount * 100 !== amount ||
       !/^order_[a-zA-Z0-9]+$/.test(row.id)
     ) throw Error();
+    async function record(items: { id: string; status: string }[]) {
+      const h: Record<string, string> = {
+        apikey: service,
+        "Content-Type": "application/json",
+      };
+      if (service.startsWith("eyJ")) h.Authorization = "Bearer " + service;
+      const response = await request(
+        base + "/rest/v1/rpc/rzp_test_attempts",
+        h,
+        {
+          p_order: row.id,
+          p_paise: amount,
+          p_rows: items.map(({ id, status }) => ({ id, status })),
+        },
+      );
+      if (!response.ok) throw Error();
+      return await response.json();
+    }
     let payment;
     if (action === "verify") {
       if (
@@ -146,18 +164,45 @@ Deno.serve(async (req: Request) => {
       ) return reply("invalid", 400);
       payment = await api("payments/" + pid);
       if (payment.id !== pid) throw Error();
-    } else {
-      // Recovery trusts only the provider response for the stored order.
+    }
+    if (payment?.status !== "captured") {
       const list = await api("orders/" + row.id + "/payments");
-      if (!Array.isArray(list.items)) throw Error();
+      if (!Array.isArray(list.items) || list.count !== list.items.length) {
+        throw Error();
+      }
+      for (const p of list.items) {
+        if (
+          p.order_id !== row.id || p.amount !== amount ||
+          p.currency !== "INR" || !/^pay_[a-zA-Z0-9]+$/.test(p.id)
+        ) throw Error();
+      }
       payment = list.items.find((p: { status: string }) =>
         p.status === "captured"
       );
-      if (
-        !payment && action === "start" &&
-        list.items.every((p: { status: string }) => p.status === "failed")
-      ) {
-        return reply("checkout", 200, { key, amount, order: row.id });
+      if (!payment) {
+        if (
+          list.items.some((p: { status: string }) =>
+            !["created", "authorized", "failed"].includes(p.status)
+          )
+        ) return reply("unconfirmed");
+        const state = await record(list.items);
+        if (state === "paid" || state === "pending") return reply(state);
+        if (!["open", "failed"].includes(state)) throw Error();
+        if (
+          action === "start" &&
+          list.items.every((p: { status: string }) => p.status === "failed")
+        ) {
+          const order = await api("orders/" + row.id);
+          if (
+            order.id !== row.id || order.amount !== amount ||
+            order.amount_due !== amount || order.amount_paid !== 0 ||
+            order.currency !== "INR" ||
+            !["created", "attempted"].includes(order.status) ||
+            order.attempts !== list.items.length
+          ) return reply("unconfirmed");
+          return reply("checkout", 200, { key, amount, order: row.id });
+        }
+        return reply(action === "verify" ? "unconfirmed" : state);
       }
     }
     if (

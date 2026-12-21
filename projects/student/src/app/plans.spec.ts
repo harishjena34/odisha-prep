@@ -43,7 +43,7 @@ describe('Razorpay checkout',()=>{
    rpc:async(name:string)=>({data:name==='exam_can_manage'?tester:
     {plans:[item],tests:[],requests:paid?[{...item,plan:'p',state:'active'}]:[]}}),
    functions:{invoke:async(name:string,args:{body:unknown})=>{
-     calls.push([name,args.body]);paid=true;return {data:{state}};
+     calls.push([name,args.body]);paid=state==='paid'||state==='missing';return {data:{state}};
    }}
   });
   fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
@@ -74,5 +74,21 @@ describe('Razorpay checkout',()=>{
   expect(calls.length).toBe(1);
   expect(fixture.nativeElement.textContent).toContain('Series · active');
   expect(fixture.nativeElement.textContent).not.toContain('No open Razorpay');
+ });
+ it('offers a status check without another checkout while pending',async()=>{
+  const {fixture,item}=await render(true,'pending');
+  await fixture.componentInstance.razorpay(item,'check');
+  fixture.detectChanges();
+  const card=fixture.nativeElement.querySelector('article');
+  expect(card.querySelectorAll('button').length).toBe(1);
+  expect(card.textContent).toContain('Check Razorpay');
+  expect(card.textContent).toContain('Payment pending');
+ });
+ it('offers a retry after failure without granting access',async()=>{
+  const {fixture,item}=await render(true,'failed');
+  await fixture.componentInstance.razorpay(item,'check');
+  fixture.detectChanges();
+  expect(fixture.nativeElement.textContent).toContain('Retry Razorpay test');
+  expect(fixture.nativeElement.textContent).not.toContain('Series · active');
  });
 });

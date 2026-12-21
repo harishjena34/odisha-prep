@@ -39,10 +39,14 @@ Deno.serve(async (req: Request) => {
     } catch {
       return reply(400);
     }
-    if (event?.event !== "payment.captured") return reply(200);
+    if (
+      !["payment.captured", "payment.failed", "payment.authorized"].includes(
+        event?.event,
+      )
+    ) return reply(200);
     const p = event.payload?.payment?.entity;
     if (
-      !p || p.status !== "captured" || typeof p.id !== "string" ||
+      !p || event.event !== "payment." + p.status || typeof p.id !== "string" ||
       !/^pay_[A-Za-z0-9]+$/.test(p.id)
     ) return reply(400);
     if (!p.order_id) return reply(200);
@@ -68,9 +72,14 @@ Deno.serve(async (req: Request) => {
       payment.status === "refunded" || payment.amount_refunded > 0 ||
       payment.refund_status != null
     ) return reply(200);
+    const attempt = ["created", "authorized", "failed"].includes(
+      payment.status,
+    );
     if (
-      payment.status !== "captured" || payment.captured !== true ||
-      payment.amount_refunded !== 0
+      !attempt && (
+        payment.status !== "captured" || payment.captured !== true ||
+        payment.amount_refunded !== 0
+      )
     ) return reply(503);
     const key = JSON.parse(env("SUPABASE_SECRET_KEYS") || "{}").default ||
       env("SUPABASE_SERVICE_ROLE_KEY");
@@ -81,7 +90,8 @@ Deno.serve(async (req: Request) => {
     };
     if (key.startsWith("eyJ")) headers.Authorization = "Bearer " + key;
     const rpc = await fetch(
-      env("SUPABASE_URL") + "/rest/v1/rpc/rzp_test_capture",
+      env("SUPABASE_URL") + "/rest/v1/rpc/" +
+        (attempt ? "rzp_test_attempts" : "rzp_test_capture"),
       {
         method: "POST",
         headers,
@@ -89,13 +99,19 @@ Deno.serve(async (req: Request) => {
         redirect: "error",
         body: JSON.stringify({
           p_order: payment.order_id,
-          p_payment: payment.id,
+          ...(attempt
+            ? { p_rows: [{ id: payment.id, status: payment.status }] }
+            : { p_payment: payment.id }),
           p_paise: payment.amount,
         }),
       },
     );
     if (!rpc.ok) return reply(503);
-    return reply(["paid", "ignored"].includes(await rpc.json()) ? 200 : 503);
+    return reply(
+      ["paid", "pending", "failed", "ignored"].includes(await rpc.json())
+        ? 200
+        : 503,
+    );
   } catch {
     return reply(503);
   }

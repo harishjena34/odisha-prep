@@ -7,6 +7,7 @@
  <label class="search">Search<input [(ngModel)]="term" name="term" maxlength="120" [placeholder]="admin()?'Student, plan, order or payment ID':'Plan, order or payment ID'"></label>
  <label>Show<select name="state" [(ngModel)]="state">
   <option value="all">All orders</option><option value="paid">Paid</option><option value="open">Open</option>
+  <option value="pending">Pending</option><option value="failed">Failed</option>
  </select></label>
  <label>Created from<input name="from" type="date" [(ngModel)]="from"></label>
  <label>Through<input name="to" type="date" [(ngModel)]="to"></label>
@@ -16,8 +17,10 @@
 @if(data();as r){
  <div class="metrics">
   <div class="gross">Paid test value<b>₹{{r.gross|number}}</b></div>
-  <div>Paid<b>{{r.paid}}</b></div><div>Open<b>{{r.open}}</b></div> </div>
- <p>{{r.total}} matching orders · Totals use order creation dates. Paid orders count once, even after retries. Open orders have no verified payment yet.</p>
+  <div>Paid<b>{{r.paid}}</b></div><div>Open<b>{{r.open}}</b></div>
+  <div>Pending<b>{{r.pending}}</b></div><div>Failed<b>{{r.failed}}</b></div>
+ </div>
+ <p>{{r.total}} matching orders · Totals use order creation dates. Paid orders count once, even after retries. Open orders have no recorded attempt. Pending payments still need confirmation.</p>
  @for(o of r.items;track o.id){
   <article>
    <div class="header"><div><b>{{o.title}}</b><p>{{o.months?o.months+' month pass':'Test series'}} · {{o.created|date:'dd MMM yyyy, h:mm a':'+0530'}}</p></div>
@@ -26,6 +29,9 @@
    @if(admin()){<p><b>{{o.name||'Student'}}</b> · {{o.student}}</p>}
    <small>Order ID · {{o.id}}</small>
    @if(o.payment){<small>Payment ID · {{o.payment}}</small>}
+   @if(o.failures){<small>Failed attempts · {{o.failures}}</small>}
+   @if(!admin() && o.state==='pending'){<p>Do not pay again. Use Check Razorpay in Plans &amp; access.</p>}
+   @if(!admin() && o.state==='failed'){<p>Return to Plans &amp; access to retry this order.</p>}
    @if(o.verified){<small>Verified · {{o.verified|date:'dd MMM yyyy, h:mm a':'+0530'}}</small>}
   </article>
  } @empty {<p>No test orders found. Manual approvals appear in Plans & access.</p>}

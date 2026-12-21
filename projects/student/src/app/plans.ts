@@ -42,6 +42,7 @@ export class Plans implements OnInit {
  readonly sandbox=signal(false);
  private readonly tasks=inject(PendingTasks);
  readonly checking=signal('');
+ readonly outcomes=signal<Record<string,string>>({});
  ngOnInit(){
    this.tasks.run(()=>this.init());
  }
@@ -70,13 +71,14 @@ export class Plans implements OnInit {
        if(result.amount!==p.rupees*100)throw Error();
        const {openTest}=await import('./razorpay-test');
        const proof=await openTest(result);
-       if(!proof){
-         this.note.set('Checkout closed. Use Check Razorpay if you attempted a test payment.');
-         result={state:'dismissed'};
-       }else result=await call('verify',proof);
+       result=proof?await call('verify',proof):await call('check');
      }
      paid=result.state==='paid';
-     if(result.state!=='dismissed')this.note.set(result.state==='missing'?'No open Razorpay test order.':
+     this.outcomes.update(all=>({...all,[p.id]:result.state}));
+     this.note.set(result.state==='missing'?'No open Razorpay test order.':
+       result.state==='open'?'No payment attempt recorded yet. Check again if you tried to pay.':
+       result.state==='failed'?'Payment failed. You can retry this order.':
+       result.state==='pending'?'Payment pending. Do not pay again. Use Check Razorpay shortly.':
        'Payment unconfirmed. Use Check Razorpay again shortly.');
    }catch{
      this.note.set('Razorpay check failed. Refresh plans and use Check Razorpay before retrying.');
