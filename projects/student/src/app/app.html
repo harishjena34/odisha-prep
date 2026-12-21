@@ -52,8 +52,9 @@
    <label class="search"><span class="sr-only">Search exam or subject</span><input type="search" placeholder="Search exam or subject" [value]="query()" (input)="query.set($any($event.target).value)"></label>
   </div>
   <div class="tabs">
-   @for(g of groups;track g){<button [attr.aria-pressed]="category()===g" (click)="chooseCategory(g)">{{g==='All'?'All exams':g}}</button>}
+   @for(g of groups();track g){<button [attr.aria-pressed]="category()===g" (click)="chooseCategory(g)">{{g==='All'?'All exams':g}}</button>}
   </div>
+  @if(description();as text){<p class="category-description">{{text}}</p>}
   <div class="cards">
    @for(e of filtered();track e.id){
     <a [href]="'#tests/'+e.id" class="exam" [class.gov]="e.category==='Government'">
@@ -181,7 +182,7 @@
  </section>
 }
 </main>
-<site-footer [signedIn]="!!account.user()" (category)="footerCategory($event)" (dashboard)="account.openSection($event)" />
+<site-footer [groups]="groups()" [signedIn]="!!account.user()" (category)="footerCategory($event)" (dashboard)="account.openSection($event)" />
 @if (practice(); as paper) {
   @if(account.user() && account.client) {
     @defer (on immediate) {

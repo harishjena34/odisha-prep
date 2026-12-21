@@ -7,6 +7,7 @@ import type {Category} from './catalogue';
 })
 export class SiteFooter {
  readonly pages=pages;
+ readonly groups=input<string[]>(['All']);
  readonly signedIn=input(false);
  readonly dashboard=output<'profile'|'history'|'stats'>();
  readonly category=output<Category|'All'>();

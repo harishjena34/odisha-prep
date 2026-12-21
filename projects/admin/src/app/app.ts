@@ -3,24 +3,26 @@ import { PasswordReset } from '../../../student/src/app/password-reset';
 import {PaymentHistory} from '../../../student/src/app/payment-history';
 import { Plans } from '../../../student/src/app/plans';
 import { StudentManager } from './student-manager';
+import { CategoryManager } from './category-manager';
 import { ExamManager } from './exam-manager';
 import { Component, PendingTasks, DestroyRef, inject, signal, HostListener } from '@angular/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { supabaseConfig } from '../../../student/src/app/supabase.config';
 
-type Page='Overview'|'Students & results'|'Exams'|'Question bank'|'Mock tests'|'Plans & passes'|'Transactions';
+type Page='Overview'|'Students & results'|'Categories'|'Exams'|'Question bank'|'Mock tests'|'Plans & passes'|'Transactions';
 interface Summary {
   profiles:number; active:number; suspended:number; opted_in:number;
   exams:{exam:string;total:number}[];
 }
-@Component({imports:[PasswordField, PasswordReset,ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrls: ['./app.css', './signin-and-responsive.css']})
+@Component({imports:[PasswordField, PasswordReset,CategoryManager,ExamManager,StudentManager,Plans,PaymentHistory],selector:'app-root',templateUrl:'./app.html',styleUrls: ['./app.css', './signin-and-responsive.css']})
 export class App {
   protected readonly page=signal<Page>('Overview');
   protected readonly menu=signal(false);
   protected readonly entries:{label:Page;group?:string;icon:string}[]=[
     {label:'Overview',group:'Workspace',icon:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'},
     {label:'Students & results',icon:'M15 21v-2a6 6 0 0 0-12 0v2 M13 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0 M17 4a4 4 0 0 1 0 7 M18 14q4 1 4 7'},
-    {label:'Exams',group:'Content',icon:'M2 6q5-3 10 0 5-3 10 0v14q-5-3-10 0-5-3-10 0z M12 6v14'},
+    {label:'Categories',group:'Content',icon:'M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v5H3z M14 15h7v5h-7z'},
+    {label:'Exams',icon:'M2 6q5-3 10 0 5-3 10 0v14q-5-3-10 0-5-3-10 0z M12 6v14'},
     {label:'Question bank',icon:'M4 3h16v18H4z M9 9a3 3 0 1 1 4 3q-1 0-1 2 M12 17h.1'},
     {label:'Mock tests',icon:'M9 4H5v17h14V4h-4 M9 2h6v5H9z M8 14l3 3 5-6'},
     {label:'Plans & passes',group:'Access & payments',icon:'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M15 8v1 M15 12v1 M15 16v1'},

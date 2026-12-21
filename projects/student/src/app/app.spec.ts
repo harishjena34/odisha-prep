@@ -137,12 +137,26 @@ describe('Homepage catalogue', () => {
     const {Catalogue} = await import('./catalogue');
     const f = TestBed.createComponent(App);
     const c = TestBed.inject(Catalogue);
+    c.categories.set([{name:'Teaching',description:''},{name:'Government',description:''}]);
     c.exams.set([exam]);
     c.status.set('ready');
     f.componentInstance.route.set('#home');
     f.detectChanges();
     return {f,c,root:f.nativeElement as HTMLElement};
   }
+  it('uses the category order in the catalogue and footer and clears retired filters',async()=>{
+    const {f,c,root}=await home();
+    c.categories.set([{name:'Banking',description:'Bank recruitment'},{name:'Teaching',description:''}]);
+    f.detectChanges();
+    const tab=root.querySelectorAll<HTMLButtonElement>('.catalogue .tabs button')[1];
+    expect(tab.textContent).toBe('Banking');
+    expect(root.querySelector('site-footer')?.textContent).toContain('Banking exams');
+    tab.click();f.detectChanges();
+    expect(root.querySelector('.category-description')?.textContent).toContain('Bank recruitment');
+    c.categories.set([]);f.detectChanges();
+    expect(root.querySelector('.exam')?.textContent).toContain('OTET');
+    expect(root.querySelector('site-footer')?.textContent).not.toContain('Banking exams');
+  });
   it('distinguishes an empty category from a search and hides latest when empty',async()=>{
     const {f,root} = await home();
     expect(root.querySelector('.soon')?.textContent).toContain('Coming Soon');

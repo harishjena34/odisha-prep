@@ -19,11 +19,12 @@ it('loads a draft and publishes it on request',async()=>{
 
 it('keeps edits if discard is declined and closes after confirmation',async()=>{
  const f=TestBed.createComponent(ExamManager);
- f.componentRef.setInput('db',{from:()=>({select:()=>({order:async()=>({data:[]})})})});
+ f.componentRef.setInput('db',{from:(table:string)=>({select:()=>table==='exam_categories'?{order:()=>({order:async()=>({data:[{name:'Banking'}]})})}:{order:async()=>({data:[]})}})});
  f.detectChanges();await f.whenStable();f.detectChanges();
  const root=f.nativeElement as HTMLElement;
  root.querySelector<HTMLButtonElement>('button')!.click();
- f.detectChanges();await f.whenStable();
+ f.detectChanges();await f.whenStable();f.detectChanges();
+ expect(root.querySelector('select')?.textContent).toContain('Banking');
  const name=root.querySelector<HTMLInputElement>('input[name=name]')!;
  name.value='OTET';name.dispatchEvent(new Event('input'));f.detectChanges();
  const cancel=root.querySelector<HTMLButtonElement>('form .muted')!;

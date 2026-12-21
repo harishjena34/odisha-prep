@@ -1,0 +1,55 @@
+<section>
+ <div class="line">
+  <h2>{{editing()?(current?'Edit category':'New category'):'Exam categories'}}</h2>
+  @if(!editing()){<button [disabled]="busy()" (click)="edit()">+ Add category</button>}
+ </div>
+ @if(error()){<p role="alert">{{error()}}</p>}
+ @if(note()){<p role="status">{{note()}}</p>}
+ @if(editing()){
+  <form #editor="ngForm" (ngSubmit)="run(current?'edit':'create',current)" ngNativeValidate>
+   <fieldset [disabled]="busy()">
+    <label>Category name<input required maxlength="60" name="name" placeholder="Banking" [(ngModel)]="name"></label>
+    <label>Display order<input type="number" required min="0" max="9999" step="1" name="order" [(ngModel)]="order"></label>
+    <label class="wide">Description (optional)<input maxlength="200" name="description" [(ngModel)]="description"></label>
+    <small class="wide">Lower numbers appear first. Ties are sorted by name. Students see the description when they select this filter.</small>
+    @if(current?.linked){<small class="wide">Renaming updates all {{current?.linked}} linked exams, including archived exams.</small>}
+    <div class="actions wide">
+     <button type="submit" [disabled]="!name.trim() || !!editor.invalid">{{current?'Save changes':'Add category'}}</button>
+     <button type="button" class="muted" (click)="cancel(!!editor.dirty)">Cancel</button>
+    </div>
+   </fieldset>
+  </form>
+ } @else {
+  <div class="line">
+   <div class="actions">
+    @for(tab of [false,true];track tab){
+     <button class="muted" [attr.aria-pressed]="archived()===tab" (click)="archived.set(tab);note.set('')">{{tab?'Archived':'Active'}}</button>
+    }
+   </div>
+   <button class="muted" [disabled]="busy()" (click)="run('list')">Refresh</button>
+  </div>
+  @if(archived()){<p>Archived categories stay linked to existing exams. Published exams remain under All exams.</p>}
+  @for(row of shown();track row.id){
+   <article class="line exam">
+    <div class="detail">
+     <strong>{{row.name}}</strong><span>Order {{row.sort_order}}</span>
+     <p>{{row.linked}} linked {{row.linked===1?'exam':'exams'}}</p>
+     @if(row.description){<p>{{row.description}}</p>}
+    </div>
+    <div class="actions">
+     @if(row.archived){
+      <button class="muted" [disabled]="busy()" (click)="run('restore',row)">Restore</button>
+      <button class="danger" [disabled]="busy() || !!row.linked" (click)="run('delete',row)">Delete</button>
+      @if(row.linked){<small>Delete blocked · Linked exams</small>}
+     } @else {
+      <button class="muted" [disabled]="busy()" (click)="edit(row)">Edit</button>
+      <button class="muted" [disabled]="busy()" (click)="run('archive',row)">Archive</button>
+     }
+    </div>
+   </article>
+  } @empty {
+   @if(!busy() && !error()){<p>No {{archived()?'archived':'active'}} categories.</p>}
+  }
+ }
+ @if(busy()){<p role="status">Updating categories…</p>}
+</section>

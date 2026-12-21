@@ -27,7 +27,8 @@ export class App {
   readonly current = computed(()=>this.catalogue.exams().find(e=>e.id===this.examId()));
   readonly access = signal<'All'|'Free'|'Paid'>('All');
   readonly levels = ['All','Free','Paid'] as const;
-  readonly groups = ['All','Teaching','Government'] as const;
+  readonly groups=computed(()=>['All',...this.catalogue.categories().map(c=>c.name)]);
+  readonly description=computed(()=>this.catalogue.categories().find(c=>c.name===this.category())?.description);
   readonly search = signal('');
   readonly anyTests = computed(() => this.catalogue.exams().some(e => e.mock_tests.length > 0));
   readonly hasTests = computed(() => this.examId() ? !!this.current()?.mock_tests.length : this.anyTests());
@@ -57,7 +58,8 @@ export class App {
     });
   }
   protected practice = signal<TestInfo|null>(null);
-  protected readonly category = signal<Category | 'All'>('All');
+  private readonly selected=signal<Category>('All');
+  protected readonly category=computed(()=>this.groups().includes(this.selected())?this.selected():'All');
   protected readonly query = signal('');
 
   protected readonly catalogue = inject(Catalogue);
@@ -75,7 +77,7 @@ export class App {
     else window.location.hash='exams';
   }
   protected chooseCategory(category: Category | 'All'): void {
-    this.category.set(category);
+    this.selected.set(category);
 
   }
 }

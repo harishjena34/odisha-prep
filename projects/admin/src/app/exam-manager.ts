@@ -29,13 +29,21 @@ export class ExamManager implements OnInit {
   protected loading=signal(false);
   protected editing=signal(false);
   protected current:Exam|null=null;
-  protected name=''; protected category='Teaching'; protected subtitle=''; protected topics='';
+  protected name=''; protected category='';
+  protected categories=signal<string[]>([]); protected subtitle=''; protected topics='';
   readonly actions=new ContentActions('exam',this.db,this.loading,()=>this.load());
   ngOnInit(){void this.load();}
-  protected edit(row?:Exam) {
-    this.current=row??null;this.name=row?.name??'';this.category=row?.category??'Teaching';
+  protected async edit(row?:Exam) {
+    this.current=row??null;this.name=row?.name??'';this.category=row?.category??'';
     this.subtitle=row?.subtitle??'';this.topics=row?.subjects.join(', ')??'';
-    this.error.set('');this.notice.set('');this.editing.set(true);
+    this.error.set('');this.notice.set('');this.categories.set([]);this.editing.set(true);this.loading.set(true);
+    try{
+      const {data,error}=await this.db().from('exam_categories').select('name').order('sort_order').order('name');
+      if(error)throw error;
+      this.categories.set((data??[]).map(c=>c.name));
+      if(!row && !this.categories().length)this.error.set('Add or restore a category in Categories first.');
+    }catch{this.error.set('Unable to load categories. Check migration 24 and reopen the editor.');}
+    finally{this.loading.set(false);}
   }
   protected cancelEdit(dirty:boolean){
     if(dirty && !window.confirm('Discard unsaved exam changes?'))return;
@@ -58,7 +66,7 @@ export class ExamManager implements OnInit {
     this.error.set('');this.notice.set('');
     const fields={name:this.name.trim(),category:this.category,subtitle:this.subtitle.trim(),
       subjects:[...new Set(this.topics.split(',').map(t=>t.trim()).filter(Boolean))]};
-    if(!toggle && (!fields.name||!fields.subtitle||fields.subjects.length>50)){
+    if(!toggle && (!fields.category||!fields.name||!fields.subtitle||fields.subjects.length>50)){
       this.error.set('Enter a name, description and up to 50 subjects.');return;
     }
     this.loading.set(true);

@@ -1,0 +1,8 @@
+button[aria-pressed=true]{background:#125948;color:white}
+.detail{flex:1 1 260px;min-width:0}
+.detail span{background:#eef4f1;color:#335d54;white-space:nowrap;display:inline-block}
+.detail strong{vertical-align:middle}
+.actions small{flex-basis:100%;color:#8a3b24}
+[role=status]{color:#116654;font-weight:600}
+fieldset{margin:0;padding:0}
+input{box-sizing:border-box}

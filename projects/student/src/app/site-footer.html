@@ -8,9 +8,9 @@
    </div>
    <div>
     <h2>Explore exams</h2>
-    <button (click)="category.emit('All')">All exams</button>
-    <button (click)="category.emit('Teaching')">Teaching exams</button>
-    <button (click)="category.emit('Government')">Government exams</button>
+    @for(group of groups();track group){
+      <button (click)="category.emit(group)">{{group}} exams</button>
+    }
     <a href="#tests">Mock tests</a>
    </div>
    <div>

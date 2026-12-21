@@ -28,7 +28,8 @@
       @switch(page()){
        @case('Overview'){<p>Student activity and content · Updated {{refreshed()}}</p>}
        @case('Students & results'){<p>Find a student, check a result or manage account access.</p>}
-       @case('Exams'){<p>Manage exam categories, subjects and publication.</p>}
+       @case('Categories'){<p>Manage student filters and exam categories.</p>}
+       @case('Exams'){<p>Manage exams, subjects and publication.</p>}
        @case('Mock tests'){<p>Choose an exam to build, preview or publish a paper.</p>}
        @case('Question bank'){<p>Choose an exam to edit questions or import a CSV.</p>}
        @case('Plans & passes'){<p>Set free tests, publish plans and review requests.</p>}
@@ -92,6 +93,9 @@
       }
       @case('Transactions'){
        <section class="box">@defer(on immediate){<payment-history [db]="db" [admin]="true" />} @loading{Loading transactions…} @error{Refresh to reload transactions.}</section>
+      }
+      @case('Categories'){
+       @defer(on immediate){<category-manager [db]="db" />} @loading{Loading categories…} @error{Refresh to reload categories.}
       }
       @default {
        @for(view of [page()];track view){
