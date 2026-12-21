@@ -4,11 +4,12 @@ import {PaymentHistory} from './payment-history';
 describe('Payment reporting',()=>{
  async function report(admin:boolean){
   const fixture=TestBed.createComponent(PaymentHistory);
-  const order={id:'local',ref:'test_test',name:'Demo Student',title:'Cashfree Sandbox Trial',months:0,
-    amount:99,state:'paid',created:'2026-01-01T19:00:00Z',attempts:[],failures:0};
-  const data={items:[order],total:1,paid:1,failed:0,gross:99,unchecked:1,open:0,closed:0};
+  const order={id:'order_ABC',payment:'pay_XYZ',name:'Demo Student',title:'OTET',months:0,
+    amount:99,state:'paid',created:'2026-01-01T19:00:00Z'};
+  const data={items:[order],total:1,paid:1,gross:99,open:0};
   fixture.componentRef.setInput('admin',admin);
-  fixture.componentRef.setInput('db',{rpc:async()=>({data}),functions:{invoke:async()=>({data:{state:'synced',count:0}})}});
+  fixture.componentRef.setInput('db',{rpc:async(name:string,args:{p_admin:boolean})=>
+   ({data:name==='rzp_test_history' && args.p_admin===admin?data:null})});
   fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
   return fixture;
  }
@@ -19,12 +20,12 @@ describe('Payment reporting',()=>{
   expect(html).not.toContain('Demo Student');expect(html).not.toContain('Sync attempts');
   expect(html).toContain('No money collected');
  });
- it('allows the administrator to refresh attempts',async()=>{
+ it('shows the buyer and Razorpay references for admin review',async()=>{
   const f=await report(true);
-  expect(f.nativeElement.textContent).toContain('Demo Student');
-  f.nativeElement.querySelector('details button').click();
-  await f.whenStable();f.detectChanges();
-  expect(f.nativeElement.textContent).toContain('0 found');
+  const text=f.nativeElement.textContent;
+  expect(text).toContain('Demo Student');
+  expect(text).toContain('order_ABC');
+  expect(text).toContain('pay_XYZ');
  });
  it('rejects a reversed date range',async()=>{
   const f=await report(false);

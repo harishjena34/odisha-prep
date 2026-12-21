@@ -33,45 +33,38 @@ describe('Access requests',()=>{
  });
 });
 
-describe('Test payment recovery',()=>{
- async function render(last:string){
+describe('Razorpay checkout',()=>{
+ async function render(tester:boolean){
   const fixture=TestBed.createComponent(Plans);
-  const item={id:'p',title:'Recovery trial',rupees:99,months:0,tests:['t'],visible:true};
+  const item={id:'p',title:'OTET',rupees:10,months:0,tests:['t'],visible:true};
   let paid=false;
-  const calls:string[]=[];
+  const calls:unknown[]=[];
   fixture.componentRef.setInput('db',{
-   rpc:async(name:string)=>({data:name==='exam_can_manage'?true:name==='cf_open_test_orders'?
-    (paid?[]:[{plan:'p',title:item.title,last,amount:99}]):
+   rpc:async(name:string)=>({data:name==='exam_can_manage'?tester:
     {plans:[item],tests:[],requests:paid?[{...item,plan:'p',state:'active'}]:[]}}),
-   functions:{invoke:async(_:string,args:{body:{action:string}})=>{
-     calls.push(args.body.action);paid=true;return {data:{state:'missing'}};
+   functions:{invoke:async(name:string,args:{body:unknown})=>{
+     calls.push([name,args.body]);paid=true;return {data:{state:'paid'}};
    }}
   });
   fixture.detectChanges();await fixture.whenStable();fixture.detectChanges();
   return {fixture,calls,item};
  }
- it('offers retry for failed checkout',async()=>{
-  const {fixture}=await render('FAILED');
-  expect(fixture.nativeElement.textContent).toContain('Retry checkout');
+ it('offers only Razorpay checkout and status checks to testers',async()=>{
+  const {fixture}=await render(true);
+  const buttons=Array.from<HTMLButtonElement>(fixture.nativeElement.querySelectorAll('article button'));
+  expect(buttons.map(b=>b.textContent.trim())).toEqual(['Razorpay test · ₹10','Check Razorpay']);
  });
- it('rechecks a pending payment and handles an earlier webhook',async()=>{
-  const {fixture,calls,item}=await render('PENDING');
-  expect(fixture.nativeElement.textContent).not.toContain('Retry checkout');
-  await fixture.componentInstance.pay(item,'start');
-  fixture.detectChanges();
-  expect(calls).toEqual(['check']);
-  expect(fixture.nativeElement.textContent).toContain('Access active');
-  expect(fixture.nativeElement.textContent).not.toContain('Unfinished orders');
- });
- it('limits Razorpay to testers and handles a missing order without starting checkout',async()=>{
-  const {fixture,calls,item}=await render('FAILED');
-  const component=fixture.componentInstance;
-  component.sandbox.set(false);
-  await component.razorpay(item,'start');
+ it('keeps manual requests for regular students and blocks test checkout',async()=>{
+  const {fixture,calls,item}=await render(false);
+  expect(fixture.nativeElement.textContent).toContain('Request access');
+  await fixture.componentInstance.razorpay(item,'start');
   expect(calls).toEqual([]);
-  component.sandbox.set(true);
-  await component.razorpay(item,'check');
-  expect(calls).toEqual(['check']);
-  expect(component.note()).toContain('No open Razorpay');
+ });
+ it('refreshes access after a verified payment without opening another checkout',async()=>{
+  const {fixture,calls,item}=await render(true);
+  await fixture.componentInstance.razorpay(item,'check');
+  fixture.detectChanges();
+  expect(calls).toEqual([['razorpay-test',{plan:'p',action:'check'}]]);
+  expect(fixture.nativeElement.textContent).toContain('Series · active');
  });
 });

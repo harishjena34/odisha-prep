@@ -5,7 +5,6 @@ import {DatePipe} from '@angular/common';
 import {FormsModule} from '@angular/forms';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
-interface Unfinished {plan:string;title:string;amount:number;last:string}
 interface Paper {id:string;title:string;live:boolean;paid:boolean}
 interface Plan {id:string;title:string;rupees:number;months:number;tests:string[];visible:boolean}
 interface Access extends Omit<Plan,'visible'> {
@@ -41,8 +40,6 @@ export class Plans implements OnInit {
  title=''; price:number|null=null; months=0; chosen=new Set<string>();
  readonly showPayments=signal(false);
  readonly sandbox=signal(false);
- readonly unfinished=signal<Unfinished[]>([]);
- readonly recoveryWarning=signal('');
  private readonly tasks=inject(PendingTasks);
  readonly checking=signal('');
  ngOnInit(){
@@ -56,19 +53,6 @@ export class Plans implements OnInit {
    try{const {data}=await this.db().rpc('exam_can_manage');this.sandbox.set(data===true)}
    catch{this.sandbox.set(false)}
  }
- private async openOrders(){
-   this.recoveryWarning.set('');
-   try{
-     const {data,error}=await this.db().rpc('cf_open_test_orders');
-     if(error || !Array.isArray(data))throw Error();
-     this.unfinished.set(data);
-   }catch{
-     this.unfinished.set([]);
-     this.recoveryWarning.set('Recovery list unavailable. Check Step 14 SQL and refresh before retrying.');
-   }
- }
- order(id:string){return this.unfinished().find(item=>item.plan===id)}
- retryable(item:Unfinished){return ['FAILED','USER_DROPPED','CANCELLED','VOID'].includes(item.last)}
  async razorpay(p:Plan,action:'start'|'check'){
    if(this.busy() || !this.sandbox() || this.admin())return;
    this.busy.set(true);
@@ -103,47 +87,6 @@ export class Plans implements OnInit {
      if(!this.note())this.note.set('Razorpay test payment verified. No real money taken.');
    }
  }
- async pay(p:Pick<Plan,'id'|'title'>,action:'start'|'check'){
-   if(this.busy() || !this.sandbox())return;
-   const prior=this.order(p.id);
-   if(action==='start' && prior && ['PENDING','SUCCESS'].includes(prior.last))action='check';
-   this.busy.set(true);this.checking.set(p.id);this.note.set('Contacting sandbox…');
-   const call=async (op:string)=>{
-     const {data,error}=await this.db().functions.invoke('cashfree-test',{body:{plan:p.id,action:op}});
-     if(error || !data)throw Error();
-     return data;
-   };
-   let activated=false;
-   try{
-     let result=await call(action);
-     if(result.state==='checkout'){
-       this.note.set('Test mode · Use simulated payment details only.');
-       const {checkout}=await import('./cashfree-test');
-       await checkout(result.session);
-       this.note.set('Verifying with Cashfree…');
-       result=await call('check');
-       for(let n=0;result.state==='pending' && n<2;n++){
-         await new Promise(resolve=>setTimeout(resolve,1800));
-         result=await call('check');
-       }
-     }
-     activated=result.state==='paid';
-     this.note.set(result.error || (result.state==='missing'?'No open order. Refresh plans or start Test checkout.':
-       result.state==='closed'?'Order expired or closed. Start Test checkout again.':
-       'Payment unconfirmed. Check payment again or reopen Test checkout.'));
-   }catch{this.note.set('Check login, function deployment and checkout availability. Use Check payment after a payment.')}
-   finally{this.busy.set(false)}
-   const notice=this.note();
-   await this.act();
-   if(this.note())return;
-   const current=this.order(p.id);
-   const granted=this.store()?.requests.some(r=>r.plan===p.id && r.state==='active');
-   if(activated || (granted && !current)){
-     this.note.set('Access active for '+p.title+'. No real money taken.');
-   }else if(current && this.retryable(current)){
-     this.note.set('Last payment attempt did not complete. Retry checkout for '+p.title+'.');
-   }else this.note.set(notice);
- }
  status(p:Plan){
    return this.store()?.requests.find(r=>(r.plan===p.id || (p.months && r.months)) && ['pending','active'].includes(r.state))?.state;
  }
@@ -157,7 +100,6 @@ export class Plans implements OnInit {
      const args=action==='create'?{p_title:this.title.trim(),p_rupees:this.price,p_months:this.months,p_tests:this.months?[]:[...this.chosen]}:{};
      const {data,error}=await this.db().rpc('plan_action',{p_action:action,p_id:id??null,...args});
      if(error){this.note.set(error.code==='P0001'?error.message:'Check your sign-in and Step 11 database setup. Refresh and try again.');return}
-     if(this.sandbox())await this.openOrders();
      this.verifiedId.set(null); this.store.set(data);
      if(action==='create'){this.title='';this.price=null;this.chosen.clear();this.note.set('Draft saved. Select Publish to list it.')}
      else if(action==='request')this.note.set('Request sent for manual review. No payment taken.');

@@ -32,19 +32,7 @@
    </form>
   </details>
  } @else if(sandbox()){
-  <p>Admin testing only. Payment history and unfinished orders below cover Cashfree only. Simulated payments grant real access to this test account. No money is taken. After an interruption, check the same provider before retrying.</p>
-  @if(recoveryWarning()){<p role="alert">{{recoveryWarning()}}</p>}
-  @if(unfinished().length){
-   <h3>Unfinished orders</h3>
-   @for(item of unfinished();track item.plan){
-    <div class="line row">
-     <div><b>{{item.title}} · ₹{{item.amount}}</b>
-      <small>Last attempt · {{item.last==='UNKNOWN'?'Awaiting confirmation':item.last}}</small>
-     </div>
-     <button class="alt" [disabled]="busy()" (click)="pay({id:item.plan,title:item.title},'check')">Check payment</button>
-    </div>
-   }
-  }
+  <p>Razorpay test mode · Admins only. A successful test activates access for this account. No money is collected. If interrupted, select Check Razorpay before retrying.</p>
  } @else if(s.plans.length){
   <p>Request access for manual approval. No online charge or auto-renewal. Passes start on approval. Refresh to check your status.</p>
  }
@@ -58,13 +46,6 @@
     <button [disabled]="busy()" (click)="act(p.visible?'hide':'show',p.id)">{{p.visible?'Hide plan':'Publish'}}</button>
    } @else if(status(p);as state){<strong>{{p.months?'Pass':'Series'}} · {{state}}</strong>}
    @else if(sandbox()){
-    <div class="row">
-    <strong>Cashfree</strong>
-    @let pending=order(p.id);
-    @if(!pending || (pending.last!=='PENDING' && pending.last!=='SUCCESS')){
-      <button [disabled]="busy()" (click)="pay(p,'start')">{{pending?(retryable(pending)?'Retry checkout':'Resume checkout'):'Test checkout'}} · ₹{{p.rupees}}</button>
-    }
-    <button class="alt" [disabled]="busy()" (click)="pay(p,'check')">Check payment</button></div>
     <div class="row">
       <button [disabled]="busy()" (click)="razorpay(p,'start')">Razorpay test · ₹{{p.rupees}}</button>
       <button class="alt" [disabled]="busy()" (click)="razorpay(p,'check')">Check Razorpay</button>

@@ -4,12 +4,12 @@ import {DatePipe,DecimalPipe} from '@angular/common';
 import type {SupabaseClient} from '@supabase/supabase-js';
 
 interface Order {
- id:string; ref:string; name:string|null; student:string|null; title:string; months:number;
- amount:number; state:'paid'|'open'|'closed'; created:string; verified:string|null;
- attempts_checked:string|null; failures:number; attempts:{id:string;status:string;time:string}[];
+ id:string; payment:string|null; name:string|null; student:string|null; title:string; months:number;
+ amount:number; state:'paid'|'open'; created:string; verified:string|null;
+
 }
 interface Report {
- total:number; gross:number; paid:number; open:number; closed:number; failed:number; unchecked:number; items:Order[];
+ total:number; gross:number; paid:number; open:number; items:Order[];
 }
 @Component({
  selector:'payment-history',imports:[FormsModule,DatePipe,DecimalPipe],
@@ -28,7 +28,7 @@ export class PaymentHistory implements OnInit{
  reset(){
   this.term=this.from=this.to='';this.state='all';void this.load();
  }
- async load(page=0,apply=true,syncId?:string){
+ async load(page=0,apply=true){
   if(this.busy())return;
   this.note.set('');
   if(apply){
@@ -37,14 +37,10 @@ export class PaymentHistory implements OnInit{
   }
   this.busy.set(true);
   try{
-   if(syncId && this.admin()){
-    const {data,error}=await this.db().functions.invoke('cashfree-test',{body:{action:'sync',orderKey:syncId}});
-    this.note.set(error||data?.state!=='synced'?(data?.error||'Sync failed. Check the Step 13 function deployment.'):'Cashfree attempts refreshed · '+data.count+' found.');
-   }
-   const {data,error}=await this.db().rpc('payment_history',{p_admin:this.admin(),p_page:page,...this.filters});
+   const {data,error}=await this.db().rpc('rzp_test_history',{p_admin:this.admin(),p_page:page,...this.filters});
    if(error || !data){
     this.data.set(null);
-    this.note.set(error?.code==='42501'?'Check account permissions and active student profile.':'Cannot load payments. Check Step 13 SQL and sign-in.');
+    this.note.set(error?.code==='42501'?'Check account permissions and active student profile.':'Cannot load payments. Check Razorpay history setup and sign-in.');
     return;
    }
    this.page.set(page);this.data.set(data);

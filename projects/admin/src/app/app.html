@@ -18,7 +18,7 @@
   <main class="page">
    <header>
     <button class="mobile" aria-controls="sidebar" [attr.aria-expanded]="menu()" aria-label="Open navigation" (click)="menu.set(true)"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
-    <span>Admin portal</span><span class="badge">Cashfree · Sandbox</span>
+    <span>Admin portal</span><span class="badge">Razorpay · Test mode</span>
    </header>
    <div class="wrap">
     <div class="heading">
@@ -30,7 +30,7 @@
        @case('Mock tests'){<p>Choose an exam to build, preview or publish a paper.</p>}
        @case('Question bank'){<p>Choose an exam to edit questions or import a CSV.</p>}
        @case('Plans & passes'){<p>Set free tests, publish plans and review requests.</p>}
-       @case('Transactions'){<p>Review sandbox orders and payment attempts.</p>}
+       @case('Transactions'){<p>Review Razorpay test orders and verified payments.</p>}
       }
      </div>
      @if(page()==='Overview'){
