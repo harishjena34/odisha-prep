@@ -1,4 +1,6 @@
-@if(stats();as s){
+@if(restoring()){
+ <main class="formwrap"><p role="status">Checking admin access…</p></main>
+}@else if(stats();as s){
  <div class="layout">
   @if(menu()){<button class="shade" aria-label="Dismiss menu" (click)="hideMenu()"></button>}
   <aside [class.open]="menu()" id="sidebar">

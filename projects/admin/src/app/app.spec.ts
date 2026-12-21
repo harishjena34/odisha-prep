@@ -5,11 +5,13 @@ import { supabaseConfig } from '../../../student/src/app/supabase.config';
 
 const api=vi.hoisted(()=>({
   rpc:vi.fn(), from:vi.fn(), functions:{invoke:vi.fn()},
-  auth:{signInWithPassword:vi.fn(),signOut:vi.fn(),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}
+  auth:{getSession:vi.fn(),signInWithPassword:vi.fn(),signOut:vi.fn(),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}
 }));
 vi.mock('@supabase/supabase-js',()=>({createClient:()=>api}));
 beforeEach(()=>{
   vi.clearAllMocks();
+  sessionStorage.clear();
+  api.auth.getSession.mockResolvedValue({data:{session:null},error:null});
   supabaseConfig.url='https://test.supabase.co';
   supabaseConfig.publishableKey='sb_publishable_example';
   api.auth.signInWithPassword.mockResolvedValue({error:null});
@@ -17,7 +19,7 @@ beforeEach(()=>{
 });
 async function submit(){
   const f=TestBed.createComponent(App);
-  f.detectChanges();
+  f.detectChanges();await f.whenStable();f.detectChanges();
   const el=f.nativeElement as HTMLElement;
   el.querySelector('form')!.dispatchEvent(new Event('submit',{cancelable:true}));
   await f.whenStable();f.detectChanges();
@@ -44,9 +46,9 @@ it('does not query data on invalid login',async()=>{
   await submit();
   expect(api.rpc).not.toHaveBeenCalled();
 });
-it('shows and hides the admin password without signing in',()=>{
+it('shows and hides the admin password without signing in',async()=>{
   const f=TestBed.createComponent(App);
-  f.detectChanges();
+  f.detectChanges();await f.whenStable();f.detectChanges();
   const root=f.nativeElement as HTMLElement;
   const input=root.querySelector<HTMLInputElement>('[name=password]')!;
   const button=root.querySelector<HTMLButtonElement>('password-field button')!;
@@ -86,4 +88,37 @@ it('checks Razorpay only on request and never displays raw provider data',async(
   expect(el.textContent).not.toContain('private detail');
   expect(el.textContent).not.toContain('API connected');
   expect(el.textContent).toContain('deployment');
+});
+
+it('restores a saved tab only after the admin check and clears navigation on sign-out',async()=>{
+  sessionStorage.setItem('odisha-admin-page','Transactions');
+  api.auth.getSession.mockResolvedValueOnce({data:{session:{}}});
+  api.rpc.mockResolvedValueOnce({data:{profiles:1,active:1,suspended:0,opted_in:0,exams:[]}});
+  const f=TestBed.createComponent(App);
+  f.detectChanges();
+  expect(f.nativeElement.querySelector('form')).toBeNull();
+  expect(f.nativeElement.querySelector('nav')).toBeNull();
+  await f.whenStable();f.detectChanges();
+  expect(api.rpc).toHaveBeenCalledWith('exam_admin_overview');
+  expect(f.nativeElement.querySelector('h1').textContent).toBe('Transactions');
+  expect(api.auth.signInWithPassword).not.toHaveBeenCalled();
+  f.nativeElement.querySelector('.foot button').click();
+  await f.whenStable();f.detectChanges();
+  expect(sessionStorage.getItem('odisha-admin-page')).toBeNull();
+  expect(f.nativeElement.textContent).toContain('Admin sign in');
+});
+it('rejects a saved session if admin permission was revoked',async()=>{
+  api.auth.getSession.mockResolvedValueOnce({data:{session:{}}});
+  api.rpc.mockResolvedValueOnce({error:{code:'42501'}});
+  const f=TestBed.createComponent(App);
+  f.detectChanges();await f.whenStable();f.detectChanges();
+  expect(f.nativeElement.querySelector('nav')).toBeNull();
+  expect(f.nativeElement.textContent).toContain('Admin access required');
+  expect(api.auth.signOut).toHaveBeenCalledWith({scope:'local'});
+});
+it('does not request admin data without a session',async()=>{
+  const f=TestBed.createComponent(App);
+  f.detectChanges();await f.whenStable();f.detectChanges();
+  expect(api.rpc).not.toHaveBeenCalled();
+  expect(f.nativeElement.textContent).toContain('Admin sign in');
 });

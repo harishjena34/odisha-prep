@@ -4,7 +4,7 @@ import {PaymentHistory} from '../../../student/src/app/payment-history';
 import { Plans } from '../../../student/src/app/plans';
 import { StudentManager } from './student-manager';
 import { ExamManager } from './exam-manager';
-import { Component, DestroyRef, inject, signal, HostListener } from '@angular/core';
+import { Component, PendingTasks, DestroyRef, inject, signal, HostListener } from '@angular/core';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { supabaseConfig } from '../../../student/src/app/supabase.config';
 
@@ -52,6 +52,7 @@ export class App {
     if(this.page()===target)return;
     if(!this.mayLeave())return;
     this.page.set(target);
+    try { this.tab?.setItem(this.pageKey,target); } catch { /* Navigation still works. */ }
     if(target==='Overview')void this.access();
     window.scrollTo(0,0);
     requestAnimationFrame(()=>document.getElementById('page-title')?.focus({preventScroll:true}));
@@ -102,7 +103,12 @@ export class App {
       if(version===this.checkVersion)this.checkingRazorpay.set(false);
     }
   }
+  private tab?: Storage;
+  private readonly authKey='odisha-admin';
+  private readonly pageKey='odisha-admin-page';
+  protected readonly restoring=signal(false);
   private reset(){
+    try { this.tab?.removeItem(this.pageKey); } catch { /* Storage unavailable. */ }
     this.checkVersion++;
     this.checkingRazorpay.set(false);
     this.razorpayStatus.set('');
@@ -121,12 +127,42 @@ export class App {
     const url=supabaseConfig.url.trim().replace(/\/$/,'');
     const key=supabaseConfig.publishableKey.trim();
     if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key.startsWith('sb_publishable_'))return;
-    this.client=createClient(url,key,{auth:{persistSession:false,detectSessionInUrl:false,storageKey:'odisha-admin'}});
+    try {
+      const tab=window.sessionStorage;
+      tab.setItem(this.authKey+'-probe','1');
+      tab.removeItem(this.authKey+'-probe');
+      this.tab=tab;
+    } catch { /* Use memory only when the browser blocks tab storage. */ }
+    this.client=createClient(url,key,{auth:{
+      persistSession:!!this.tab,storage:this.tab,detectSessionInUrl:false,storageKey:this.authKey
+    }});
     this.configured.set(true);
     const {data}=this.client.auth.onAuthStateChange((event)=>{
       if(event==='SIGNED_OUT')this.reset();
     });
-    inject(DestroyRef).onDestroy(()=>data.subscription.unsubscribe());
+    inject(DestroyRef).onDestroy(()=>{this.version++;data.subscription.unsubscribe()});
+    if(this.tab){
+      this.restoring.set(true);
+      inject(PendingTasks).run(()=>this.restoreSession());
+    }
+  }
+  private async restoreSession(){
+    const generation=this.version;
+    try{
+      const result=await this.client!.auth.getSession();
+      if(generation!==this.version)return;
+      if(result.error)throw new Error();
+      if(!result.data.session){this.reset();return}
+      // A stored session is only a hint. access() checks permissions on the server.
+      await this.access();
+      if(this.stats()){
+        const last=this.tab?.getItem(this.pageKey);
+        this.page.set(this.entries.find(entry=>entry.label===last)?.label??'Overview');
+      }
+    }catch{
+      this.reset();
+      this.message.set('Could not restore your session. Sign in again.');
+    }finally{this.restoring.set(false)}
   }
   protected async access(event?:Event,form?:HTMLFormElement){
     event?.preventDefault();
@@ -142,7 +178,9 @@ export class App {
         if(error) throw new Error('Sign-in failed. Check your email, password and email confirmation.');
         form.reset();
       }
+      const generation=this.version;
       const {data,error}=await this.client.rpc('exam_admin_overview');
+      if(generation!==this.version)return;
       if(error||!data)throw new Error(error?.code==='42501'?'Admin access required. This account is not approved or has been suspended.':'Dashboard unavailable. Check your connection and the Step 4 SQL setup.');
       this.stats.set(data);
       void this.counts();
@@ -156,8 +194,12 @@ export class App {
   private async endSession(){
     try{
       const result=await this.client?.auth.signOut({scope:'local'});
-      if(result?.error) window.location.reload();
-    }catch{window.location.reload();}
+      if(result?.error)throw result.error;
+    }catch{
+      // Never reload a stale session after an offline sign-out.
+      try { this.tab?.removeItem(this.authKey); } catch { /* Browser may block storage. */ }
+      this.message.set('Sign-out could not be confirmed. Close this tab and check your connection.');
+    }
   }
   protected requestLogout(){
     if(this.mayLeave())void this.logout();
