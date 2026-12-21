@@ -63,4 +63,15 @@ describe('Test payment recovery',()=>{
   expect(fixture.nativeElement.textContent).toContain('Access active');
   expect(fixture.nativeElement.textContent).not.toContain('Unfinished orders');
  });
+ it('limits Razorpay to testers and handles a missing order without starting checkout',async()=>{
+  const {fixture,calls,item}=await render('FAILED');
+  const component=fixture.componentInstance;
+  component.sandbox.set(false);
+  await component.razorpay(item,'start');
+  expect(calls).toEqual([]);
+  component.sandbox.set(true);
+  await component.razorpay(item,'check');
+  expect(calls).toEqual(['check']);
+  expect(component.note()).toContain('No open Razorpay');
+ });
 });

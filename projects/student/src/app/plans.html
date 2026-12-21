@@ -32,7 +32,7 @@
    </form>
   </details>
  } @else if(sandbox()){
-  <p>Cashfree sandbox · Admin testing only. Simulated payments grant real access to this test account. No money is taken. After an interruption, use Check payment before retrying.</p>
+  <p>Admin testing only. Payment history and unfinished orders below cover Cashfree only. Simulated payments grant real access to this test account. No money is taken. After an interruption, check the same provider before retrying.</p>
   @if(recoveryWarning()){<p role="alert">{{recoveryWarning()}}</p>}
   @if(unfinished().length){
    <h3>Unfinished orders</h3>
@@ -59,11 +59,16 @@
    } @else if(status(p);as state){<strong>{{p.months?'Pass':'Series'}} · {{state}}</strong>}
    @else if(sandbox()){
     <div class="row">
+    <strong>Cashfree</strong>
     @let pending=order(p.id);
     @if(!pending || (pending.last!=='PENDING' && pending.last!=='SUCCESS')){
       <button [disabled]="busy()" (click)="pay(p,'start')">{{pending?(retryable(pending)?'Retry checkout':'Resume checkout'):'Test checkout'}} · ₹{{p.rupees}}</button>
     }
     <button class="alt" [disabled]="busy()" (click)="pay(p,'check')">Check payment</button></div>
+    <div class="row">
+      <button [disabled]="busy()" (click)="razorpay(p,'start')">Razorpay test · ₹{{p.rupees}}</button>
+      <button class="alt" [disabled]="busy()" (click)="razorpay(p,'check')">Check Razorpay</button>
+    </div>
     @if(checking()===p.id){<small>{{note()}}</small>}
    }
    @else {<button [disabled]="busy()" (click)="act('request',p.id,'Request '+p.title+' for ₹'+p.rupees+'? No money will be taken here.')">Request access</button>}

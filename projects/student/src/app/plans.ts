@@ -69,6 +69,40 @@ export class Plans implements OnInit {
  }
  order(id:string){return this.unfinished().find(item=>item.plan===id)}
  retryable(item:Unfinished){return ['FAILED','USER_DROPPED','CANCELLED','VOID'].includes(item.last)}
+ async razorpay(p:Plan,action:'start'|'check'){
+   if(this.busy() || !this.sandbox() || this.admin())return;
+   this.busy.set(true);
+   this.checking.set(p.id);
+   this.note.set('Checking Razorpay test order…');
+   const call=async(op:string,proof:object={})=>{
+     const {data,error}=await this.db().functions.invoke('razorpay-test',{body:{...proof,plan:p.id,action:op}});
+     if(error || !data)throw Error();
+     return data;
+   };
+   let paid=false;
+   try{
+     let result=await call(action);
+     if(action==='start' && result.state==='checkout'){
+       if(result.amount!==p.rupees*100)throw Error();
+       const {openTest}=await import('./razorpay-test');
+       const proof=await openTest(result);
+       if(!proof){
+         this.note.set('Checkout closed. Use Check Razorpay if you attempted a test payment.');
+         return;
+       }
+       result=await call('verify',proof);
+     }
+     paid=result.state==='paid';
+     this.note.set(result.state==='missing'?'No open Razorpay test order.':
+       'Payment unconfirmed. Use Check Razorpay again shortly.');
+   }catch{
+     this.note.set('Razorpay check failed. Refresh plans and use Check Razorpay before retrying.');
+   }finally{this.busy.set(false)}
+   if(paid){
+     await this.act();
+     if(!this.note())this.note.set('Razorpay test payment verified. No real money taken.');
+   }
+ }
  async pay(p:Pick<Plan,'id'|'title'>,action:'start'|'check'){
    if(this.busy() || !this.sandbox())return;
    const prior=this.order(p.id);
